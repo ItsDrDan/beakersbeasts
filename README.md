@@ -1,6 +1,6 @@
 # Beakers & Beasts!
 
-Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Live at https://itsdrdan.github.io/beakersbeasts/ (off the Study Hub until Dr. Dan vets it).
+Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Live at https://itsdrdan.github.io/beakersbeasts/ and on the Study Hub (approved by Dr. Dan 2026-12-24).
 
 Current version: 1.3
 
@@ -16,7 +16,7 @@ Current version: 1.3
 - **Files:** `assets/chem.js` (generated questions and grading), `assets/world.js` (floors, beasts, gear, map maker), `assets/bank.js` (offline bank questions, written by `tools/build-bank.js`; the live bank in `questionbank` is used when it loads), `assets/game.js`, `assets/game.css`, `assets/art/`.
 - **Deep links:** `?mode=learn|delve|daily|mirror|trial`, `?floor=1..5`, `?len=quick|full`, `?try=why:1..28`, `?ch=4,5`, `?level=story|hero|legend`, `?try=<move>:<chapter>` (moves: mc, guard, taps, order, dial, bridge, forge, balance), `&beast=1..28` puts that beast in every beast room (with `ch`), `&go` starts at once, `&mute=1&preview=1` for tests, `&fast` shortens animations, `&snap` uses only the offline bank.
 - **Shared pieces:** chemparse, tour.v2, calc.v2, track, present (Class Game), project (`?project`), embed (ddView), party, replay.
-- **Vetting:** `vet.html` (rebuild with `node tools/make-vet.js`). `meta.json` has `"display": false` so the Study Hub does not list it; remove that line when Dr. Dan approves it.
+- **Vetting:** `vet.html` (rebuild with `node tools/make-vet.js`). The Study Hub entry is in `games/data/hub.js`.
 
 ## Checks
 
