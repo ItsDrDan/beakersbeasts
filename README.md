@@ -2,7 +2,7 @@
 
 Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Live at https://itsdrdan.github.io/beakersbeasts/ and on the Study Hub (approved by Dr. Dan 2026-12-24).
 
-Current version: 1.7.1
+Current version: 1.8
 
 - **Chemistry decides, dice decorate.** A right answer always hits, blocks or opens. The die only adds bonus damage, coins or better loot after a right answer. A wrong answer always says why.
 - **Two lengths:** ⚡ Quick (the default, about 10 minutes, 11 to 21 questions in bot runs: 6 rooms, 1 seal, a shorter boss) and Full (12 rooms, 3 seals, 32 to 48 questions). The Daily Dungeon is always quick.
@@ -31,6 +31,7 @@ Current version: 1.7.1
 
 ## Versions
 
+- v1.8 (2026-12-24): Dr. Dan's idea: every student in a Class Boss picks a tiny pixel hero (8 classes, short or long hair, 6 color sets, or 🎲 Surprise me). The hero stands by the nickname, in the class army in front of the boss, and on the student's phone. Drawn in code by `assets/pixels.js`; one number (0 to 95) in the player's `m`, which the Firebase rules already allow. Nobody is marked right or wrong on the big screen.
 - v1.7.1 (2026-12-24): Class Boss worked in Dr. Dan's test with real phones, so the home page links to it (join or start), with a tour step and a tip.
 - v1.7 (2026-12-24): 📽️ Class Boss, a test version for the projector and students' phones, with six colossal bosses (ChatGPT art). An equation inside a question now sits on its own line everywhere (it used to run into the next sentence).
 - v1.6 (2026-12-24): 🐾 beasts come back for spaced rematches with Bronze, Silver and Gold ranks. Block questions on solubility, gas laws and oxidation lost their giveaway third choice, and the thinnest wrong-answer notes now give the reason.
