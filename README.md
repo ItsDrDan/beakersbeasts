@@ -1,6 +1,6 @@
 # Beakers & Beasts!
 
-Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Working title; not published yet. It would live at https://itsdrdan.github.io/beakersbeasts/
+Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Live at https://itsdrdan.github.io/beakersbeasts/ (off the Study Hub until Dr. Dan vets it).
 
 Current version: 1.0
 
