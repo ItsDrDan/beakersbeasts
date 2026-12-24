@@ -151,3 +151,14 @@ html.dd-proj .stage{max-height:30vh}
 .bq{display:inline-block;background:#fff3c9;border-radius:10px;padding:0 .35em;margin-right:.15em}
 .shield .nuc .az{font-size:.88em}
 .hc b{padding-right:24px}   /* room for the check mark */
+/* v1.5: quick start, the start button that stays in reach, map finds, big-screen panel */
+.qs{margin-bottom:14px}.qs .dd-btn{margin-top:10px}.qs .dd-btn-quiet{margin-top:8px}
+.gobar{position:sticky;bottom:10px;z-index:5;margin-top:14px}.gobar .dd-btn{box-shadow:0 0 0 6px var(--paper),0 6px 16px #0006}
+.hc[aria-pressed=true]::after{top:auto;right:auto;left:4px;bottom:4px;width:22px;height:22px;font-size:13px}   /* on the picture, never on the name */
+.fig.foe.elite{height:76%;filter:drop-shadow(0 0 5px #d08bff) drop-shadow(0 0 16px #a14bff)}
+.rm.elite img.who{inset:4% 14% 20%;width:72%;height:76%;filter:drop-shadow(0 0 4px #e0a8ff) drop-shadow(0 0 9px #a14bff)}.rm.elite.done img.who{filter:saturate(.6) brightness(.82)}.rm.elite:not(.can) .lab{background:#5b2391;border-color:#e0a8ff}
+.rm-vault.can::before{background:radial-gradient(closest-side,#7ff3e6 72%,#7ff3e688 84%,#7ff3e600)}.rm-vault.can .lab{background:#7ff3e6;border-color:#0c5a53;color:#062e2a}.rm.fresh{animation:fresh .9s ease-out}@keyframes fresh{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}70%{transform:translate(-50%,-50%) scale(1.18);opacity:1}100%{transform:translate(-50%,-50%)}}
+.desk{display:none}
+@media (min-width:1000px){.qs{display:none}.mapv~.panel .gp{display:none}.desk{display:grid;gap:12px;margin-top:14px}.desk section{background:#fff;border:1.5px solid var(--line2);border-radius:14px;padding:10px 12px}.desk h3{font:600 17px/1.2 var(--font-display,Fredoka);margin:0 0 6px}.di{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;padding:4px 0}.di img{width:48px;height:48px;object-fit:contain}.di .em{font-size:30px;text-align:center}.di p{margin:0;font-size:15px;line-height:1.35}.wk{display:grid;grid-template-columns:minmax(0,1fr) 90px 42px;gap:10px;align-items:center;font-size:15px;font-weight:700;padding:3px 0}.wk i{height:10px;border-radius:6px;background:#eadfca;overflow:hidden}.wk i b{display:block;height:100%;background:#d9921a}.wk span:last-child{text-align:right}}
+@media (prefers-reduced-motion:reduce){.rm.fresh{animation:none}}
+@media (max-width:360px){.heroes{grid-template-columns:1fr}}

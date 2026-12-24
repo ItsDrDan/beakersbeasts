@@ -163,7 +163,12 @@ const SPELLS = { taps: ['Shatter', 'Break the runes that fit the rule'], order: 
 const LEVELS = { story: { n: 'Story', hp: 8, rally: 99, d: 'More hearts. The party always gets back up.' }, hero: { n: 'Hero', hp: 6, rally: 2, d: 'The usual adventure. Two second chances.' }, legend: { n: 'Legend', hp: 5, rally: 1, d: 'Harder questions and tougher beasts.' } };
 const TITLES = [[0, 'Bottle Washer'], [100, 'Apprentice'], [300, 'Flask Bearer'], [600, 'Rune Reader'], [1000, 'Journeyman'], [1600, 'Beast Tamer'], [2400, 'Alchemist'], [3500, 'Master Alchemist'], [5000, 'Keeper of the Crucible']];
 const FOLIO = { win: ['Splendid. I wrote that down in ink.', 'Another page for the Beast Book!', 'Clean work. Label your samples.', 'And that is why we show our steps.'], miss: ['Missed. Read the note, then try the next one.', 'No matter. Mistakes are why pages have margins.', 'I have made a note. It will come back later.'], block: ['Blocked!', 'Not a scratch.', 'Good shield work.'], hurt: ['Ouch. The note says why.', 'That one stung.'] };
-const api = { CH, FLOORS, BEASTS, TRICKS, WHY, BOSSES, HEROES, GEAR, SPELLS, LEVELS, TITLES, FOLIO,
+/* the hidden room's crystals: one lasts for the whole delve */
+const BOONS = {
+  heart: { n: 'Crystal of Heart', i: '❤️', hp: 2, d: '+2 hearts for the rest of this dungeon' },
+  spark: { n: 'Crystal of Spark', i: '✨', charge: 1, d: 'Start each fight with 1 more charge' },
+  edge: { n: 'Crystal of Edge', i: '⚔️', hit: 1, d: '+1 damage on every first-try hit' } };
+const api = { BOONS, CH, FLOORS, BEASTS, TRICKS, WHY, BOSSES, HEROES, GEAR, SPELLS, LEVELS, TITLES, FOLIO,
   /* random map: rooms on a 4 × 4 grid, always connected, boss farthest from the start; every room can be reached without passing the boss */
   makeMap(R, o) { const W = 4, H = 4, C = root.BB_CHEM, types = o.types.slice(), N = types.length + 2, key = (x, y) => y * W + x, xy = k => [k % W, Math.floor(k / W)], nb = k => { const [x, y] = xy(k); return [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(p => p[0] >= 0 && p[0] < W && p[1] >= 0 && p[1] < H).map(p => key(p[0], p[1])); };
     const start = key(C.rint(R, 0, W - 1), H - 1), on = [start], ed = []; while (on.length < N) { const a = C.pick(R, on), f = nb(a).filter(k => !on.includes(k)); if (!f.length) continue; const b = C.pick(R, f); on.push(b); ed.push([a, b]); }
@@ -173,6 +178,10 @@ const api = { CH, FLOORS, BEASTS, TRICKS, WHY, BOSSES, HEROES, GEAR, SPELLS, LEV
     /* a fight is next to the start, so the first move is never a shop or camp only */
     const near = rest.find(k => dist[k] === 1), bi = ty.indexOf('beast'); if (near != null) { const i = rest.indexOf(near); [ty[i], ty[bi]] = [ty[bi], ty[i]]; }
     const rooms = {}; rooms[start] = { t: 'start', done: 1 }; rooms[boss] = { t: 'boss' }; rest.forEach((k, i) => { rooms[k] = { t: ty[i] }; }); const chs = C.shuf(R, o.ch); let ci = 0; Object.keys(rooms).forEach(k => { const r = rooms[k]; if (r.t !== 'start' && r.t !== 'boss') r.ch = chs[ci++ % chs.length]; });
-    return { W, H, rooms, ed, start, boss }; } };
+    return { W, H, rooms, ed, start, boss }; },
+  /* beast rooms that can be the elite: the boss door and enough seals can still be reached without going in */
+  elites(m, need) { return Object.keys(m.rooms).map(Number).filter(k => { if (m.rooms[k].t !== 'beast') return false; const on = new Set([m.start]), q = [m.start]; let boss = false; while (q.length) { const a = q.shift(); m.ed.forEach(e => { const b = e[0] === a ? e[1] : e[1] === a ? e[0] : null; if (b == null || b === k || on.has(b)) return; if (b === m.boss) { boss = true; return; } on.add(b); q.push(b); }); } return boss && [...on].filter(x => /beast|door|chasm|fork/.test(m.rooms[x].t)).length >= need && m.ed.some(e => e.includes(m.start) && !e.includes(k) && !e.includes(m.boss)); }); },
+  /* a free spot next to a cleared room, for the hidden room: inside the drawn map when there is one → [spot, cleared room] or null */
+  spot(m, R) { const ks = Object.keys(m.rooms).map(Number), xs = ks.map(k => k % m.W), ys = ks.map(k => Math.floor(k / m.W)), L = []; ks.filter(k => m.rooms[k].done).forEach(k => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const x = k % m.W + dx, y = Math.floor(k / m.W) + dy, z = y * m.W + x; if (x < 0 || y < 0 || x >= m.W || y >= m.H || m.rooms[z]) return; L.push([z, k, x >= Math.min(...xs) && x <= Math.max(...xs) && y >= Math.min(...ys) && y <= Math.max(...ys)]); })); let P = L.filter(l => l[2]); if (!P.length) P = L; return P.length ? root.BB_CHEM.pick(R, P).slice(0, 2) : null; } };
 root.BB_WORLD = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

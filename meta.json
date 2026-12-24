@@ -5,7 +5,7 @@
  "chapters": {
   "CHEM 3A": "All 14 chapters, one dungeon floor per group (1–3, 4–6, 7–9, 10–11, 12–14), or any mix"
  },
- "description": "Tabletop-style dungeon crawl that reviews all of CHEM 3A (original world, heroes, beasts and spells). A party of two explores a random 12-room map: beasts, a sealed door with two hands-on locks, a chasm bridged with conversion planks, treasure, camp, a merchant, a mirror that brings back missed questions, and a boss. Chemistry decides every hit, block, lock and trap; dice only add bonus damage or loot after a right answer. Moves: Strike (question bank), Block (match a bolt to one of three shields), Shatter (tap the runes that fit), Chain Spark (put in order), True Aim (work it out and dial the number), Leap (conversion planks), Forge Bolt (ionic formulas) and Balance Blast. Modes: Apprentice Hall (8 lessons), Delve, Daily Dungeon (same for the class), Mirror Room (missed ideas through ddReplay), The Trial (final exam prep, one question per chapter, or only the chapters covered so far). Four heroes, 28 beasts (two per chapter, each with a chemistry trick), 5 bosses, a why-it-worked question after each beast, quick (10 min) or full runs, a weakest-chapters dungeon, 15 pieces of gear, Beast Book, three levels.",
+ "description": "Tabletop-style dungeon crawl that reviews all of CHEM 3A (original world, heroes, beasts and spells). A party of two explores a random 13-room map: beasts (one is an elite that guards treasure), a fork with a safe and a risky path, a hidden room that opens after a streak, a sealed door with two hands-on locks, a chasm bridged with conversion planks, treasure, camp, a merchant, a mirror that brings back missed questions, and a boss. Chemistry decides every hit, block, lock and trap; dice only add bonus damage or loot after a right answer. Moves: Strike (question bank), Block (match a bolt to one of three shields), Shatter (tap the runes that fit), Chain Spark (put in order), True Aim (work it out and dial the number), Leap (conversion planks), Forge Bolt (ionic formulas) and Balance Blast. Modes: Apprentice Hall (8 lessons), Delve, Daily Dungeon (same for the class), Mirror Room (missed ideas through ddReplay), The Trial (final exam prep, one question per chapter, or only the chapters covered so far). Four heroes, 28 beasts (two per chapter, each with a chemistry trick), 5 bosses, a why-it-worked question after each beast, quick (10 min) or full runs, a weakest-chapters dungeon, 15 pieces of gear, Beast Book, three levels.",
  "tags": [
   "arcade",
   "CHEM 3A",
@@ -23,7 +23,7 @@
   "acids and bases",
   "nuclear"
  ],
- "version": "1.4",
+ "version": "1.5",
  "status": "live",
  "provides": [
   {

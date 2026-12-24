@@ -27,7 +27,7 @@
 <script src="https://itsdrdan.github.io/games/brand/replay.v1.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <style>html{touch-action:manipulation;background:#1b1226}/* no zoom on a quick double tap */</style>
-<link rel="stylesheet" href="assets/game.css?v=140">
+<link rel="stylesheet" href="assets/game.css?v=150">
 </head><body>
 <div id="sr" class="vh" aria-live="polite"></div>
 <div id="wrap">
@@ -37,7 +37,7 @@
 </header>
 <main id="home">
   <div class="bar"><span id="tourSlot"></span><button type="button" class="dd-btn-quiet" id="setBtn">⚙️ Settings</button><details class="dd-tips" id="tips"><summary>More tips</summary><ul>
-    <li>Right on the first try hits hardest. A second try still hits, but lighter.</li><li>A hint is always free to open. You only skip the bonus die.</li><li>Right answers and blocks fill ✦ charge. Two charges cast a Spell.</li><li>Every beast has a trick that fits its chemistry. The damage on each move already counts it.</li><li>Three first-try answers in a row start a 🔥 combo for extra damage.</li><li>When you cast a Spell, stop the spark in the middle for a bonus. It never costs you anything.</li><li>A boss makes a last stand: one problem in three steps. Each right step breaks a plate.</li><li>A ⚡ Quick delve and the Daily Dungeon need 1 seal to open the boss door. A full delve needs 3. Other rooms are optional.</li><li>After you tame a beast, one question asks why its trick worked. You can’t lose hearts on it.</li><li>🎯 My weakest builds a dungeon from the chapters you miss most. It shows up after a few answers.</li><li>Every chapter has two beasts. The Beast Book keeps the ones you tame.</li><li>Missed ideas come back later in the Mirror Room.</li></ul></details></div>
+    <li>Right on the first try hits hardest. A second try still hits, but lighter.</li><li>A hint is always free to open. You only skip the bonus die.</li><li>Right answers and blocks fill ✦ charge. Two charges cast a Spell.</li><li>Every beast has a trick that fits its chemistry. The damage on each move already counts it.</li><li>Three first-try answers in a row start a 🔥 combo for extra damage.</li><li>When you cast a Spell, stop the spark in the middle for a bonus. It never costs you anything.</li><li>A boss makes a last stand: one problem in three steps. Each right step breaks a plate.</li><li>A ⚡ Quick delve and the Daily Dungeon need 1 seal to open the boss door. A full delve needs 3. Other rooms are optional.</li><li>After you tame a beast, one question asks why its trick worked. You can’t lose hearts on it.</li><li>🎯 My weakest builds a dungeon from the chapters you miss most. It shows up after a few answers.</li><li>On the map, 5 first-try answers in a row (8 in a full delve) open a hidden room. Pick one crystal to keep for that dungeon.</li><li>An elite beast glows purple. It has more health and harder questions, and it always guards treasure. You can skip it.</li><li>At a fork, the Lantern path is safe. The Thorn path can cost 2 hearts, but it leads to treasure.</li><li>Every chapter has two beasts. The Beast Book keeps the ones you tame.</li><li>Missed ideas come back later in the Mirror Room.</li></ul></details></div>
   <div id="resume"></div>
   <div id="modes"></div>
   <div id="setup"></div>
@@ -50,20 +50,21 @@
 </main>
 </div>
 <div id="modal" hidden></div>
-<script src="assets/chem.js?v=140"></script>
-<script src="assets/world.js?v=140"></script>
-<script src="assets/bank.js?v=140"></script>
-<script src="assets/game.js?v=140"></script>
+<script src="assets/chem.js?v=150"></script>
+<script src="assets/world.js?v=150"></script>
+<script src="assets/bank.js?v=150"></script>
+<script src="assets/game.js?v=150"></script>
 <script>
 const TOUR_STEPS=[
  ['#modes','<b>Start with Apprentice Hall</b> to learn each move. Then <b>Delve</b> for the real adventure, or play today’s <b>Daily Dungeon</b>. <b>The Trial</b> is final exam prep with no hints. You can limit it to the chapters you have covered.'],
  ['#floorPick','Pick a <b>floor</b>. Each floor covers a group of chapters. Or choose your own chapters.'],
  ['#lenPick','Pick <b>⚡ Quick</b> for about 10 minutes, or a <b>full delve</b> when you have more time.'],
- ['#partyPick','Pick a <b>leader</b> and a <b>companion</b>. Each one plays differently. The chemistry stays the same. Then pick a level and <b>Enter the dungeon</b>.'],
+ ['#partyPick','Pick a <b>leader</b> and a <b>companion</b>. Each one plays differently. The chemistry stays the same. Then pick a level and <b>Enter the dungeon</b>. Next time on a phone, <b>⚡ Quick start</b> at the top uses the same choices.'],
  ['#modes','<b>In a fight:</b> read the beast’s trick, then pick the move that beats it. After you tame it, one question asks <b>why the trick worked</b>. Three first-try answers in a row build a 🔥 combo. A Spell can be <b>charged</b> for a bonus. Bosses end with a <b>last stand</b>, one problem in three steps.'],
+ ['#modes','<b>On the map:</b> tap a glowing room. A fork offers a calm path or a risky one with treasure. A purple <b>elite</b> beast is tougher and guards treasure. A streak of first-try answers opens a <b>hidden room</b> with a crystal that helps for the whole dungeon.'],
  ['#progress','Your XP, chapter skills and missed ideas live here. After a few answers, <b>🎯 Practice my weakest</b> builds a dungeon from the chapters you miss most. Saved on this device.']];
 /* a student who starts playing in the first second should not get the tour over the dungeon */
-document.getElementById('home').addEventListener('click',e=>{if(e.target.closest('#go,#resBtn')&&!(window.ddTour&&ddTour.active()))try{localStorage.setItem('ddTour.beakersbeasts','1')}catch(x){}},true);
+document.getElementById('home').addEventListener('click',e=>{if(e.target.closest('#go,#resBtn,#qsBtn')&&!(window.ddTour&&ddTour.active()))try{localStorage.setItem('ddTour.beakersbeasts','1')}catch(x){}},true);
 if(window.ddTour)ddTour.init({id:'beakersbeasts',button:'#tourSlot',steps:()=>{BB.tourPrep();return TOUR_STEPS},isNew:()=>BB.isNew()});
 </script>
 </body></html>
