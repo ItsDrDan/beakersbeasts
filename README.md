@@ -2,7 +2,7 @@
 
 Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Live at https://itsdrdan.github.io/beakersbeasts/ and on the Study Hub (approved by Dr. Dan 2026-12-24).
 
-Current version: 1.3
+Current version: 1.4
 
 - **Chemistry decides, dice decorate.** A right answer always hits, blocks or opens. The die only adds bonus damage, coins or better loot after a right answer. A wrong answer always says why.
 - **Two lengths:** ⚡ Quick (the default, about 10 minutes, 11 to 21 questions in bot runs: 6 rooms, 1 seal, a shorter boss) and Full (12 rooms, 3 seals, 32 to 48 questions). The Daily Dungeon is always quick.
@@ -29,6 +29,7 @@ Current version: 1.3
 
 ## Versions
 
+- v1.4 (2026-12-24): 🗺️ a real dungeon map: a painted cave floor for each area (`mapground-1..5`), rooms seen from above (`node-*`), winding tunnels, fog over unexplored rooms, and both heroes walk the tunnels. The random map maker (`W.makeMap`) did not change, so saved runs and the Daily Dungeon still work; `mapGeo()` places the rooms and `walk()` moves the party.
 - v1.3 (2026-12-24): ⚡ Quick delves and a shorter Daily Dungeon, 🔎 Why it worked questions (56), 🎯 My weakest chapters, and the Mirror Room count now shows as soon as the page opens. After "So close!" the next number starts a fresh answer.
 - v1.2 (2026-12-23): 14 new beasts, a second one for every chapter, each with its own trick; the Trial can stop at the chapter class has reached; 51 bank questions moved to the chapter that teaches them and 4 left out.
 - v1.1 (2026-12-23): every beast has its own trick, boss last stands (linked three-step problems), combos, charged Spells, and fixes for projector and Class Game use.
