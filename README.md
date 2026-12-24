@@ -1,0 +1,25 @@
+# Beakers & Beasts!
+
+Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Working title; not published yet. It would live at https://itsdrdan.github.io/beakersbeasts/
+
+Current version: 1.0
+
+- **Chemistry decides, dice decorate.** A right answer always hits, blocks or opens. The die only adds bonus damage, coins or better loot after a right answer. A wrong answer always says why.
+- **A delve:** 12 random rooms. Collect 3 seals (beasts, sealed door, chasm, mirror) to open the boss door. Camp, treasure and Fitch's stall are optional.
+- **Moves:** Strike (question bank), Block (match the bolt to a shield), and Spells that cost 2 charge: Shatter, Chain Spark, True Aim, Leap Strike, Forge Bolt, Balance Blast. Bosses hide behind a rune shield that must be broken twice.
+- **Modes:** 🕯️ Apprentice Hall (8 lessons) → 🏰 Delve (5 floors or any chapters), 📅 Daily Dungeon (same for everyone), 🪞 Mirror Room (missed ideas, shared `ddReplay`) → 📜 The Trial (one question per chapter, one try, no hints).
+- **Heroes** change play, not the chemistry: Tamsin (+2 hearts), Osric (still rolls after a hint), Pippa (starts with a Spell), Sol (heals after fights). The companion helps once a fight.
+- **No clock** unless a student turns on Swift Block in Settings.
+- **Files:** `assets/chem.js` (generated questions and grading), `assets/world.js` (floors, beasts, gear, map maker), `assets/bank.js` (offline bank questions, written by `tools/build-bank.js`; the live bank in `questionbank` is used when it loads), `assets/game.js`, `assets/game.css`, `assets/art/`.
+- **Deep links:** `?mode=learn|delve|daily|mirror|trial`, `?floor=1..5`, `?ch=4,5`, `?level=story|hero|legend`, `?try=<move>:<chapter>` (moves: mc, guard, taps, order, dial, bridge, forge, balance), `&go` starts at once, `&mute=1&preview=1` for tests, `&fast` shortens animations, `&snap` uses only the offline bank.
+- **Shared pieces:** chemparse, tour.v2, calc.v2, track, present (Class Game), project (`?project`), embed (ddView), party, replay.
+- **Vetting:** `vet.html` (rebuild with `node tools/make-vet.js`). `meta.json` has `"display": false` so the Study Hub does not list it; remove that line when Dr. Dan approves it.
+
+## Checks
+
+- `node tools/check.js`: 168,000 generated questions (one right answer, no repeats, planks and charges and atoms re-worked, slips never graded right), every bank question, 4,000 maps (no dead ends).
+- `node tools/check-play.js [moves|delve|modes] [phone,sideways,desktop,small,projector,tablet] [1/3]`: a bot plays with real taps, sometimes answers wrong, and checks sizes, buttons and the Next button.
+
+## Versions
+
+- v1.0 (2026-12-23): first playable version.

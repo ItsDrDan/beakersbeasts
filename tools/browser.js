@@ -1,0 +1,5 @@
+const {chromium}=require(require('path').join(__dirname,'../../node_modules/playwright'));const http=require('http'),fs=require('fs'),path=require('path');const ROOT=path.join(__dirname,'../..');
+exports.serve=()=>new Promise(r=>{const s=http.createServer((q,a)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';fs.readFile(path.join(ROOT,u),(e,d)=>{if(e){a.writeHead(404);return a.end()}a.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'}[path.extname(u)]||'application/octet-stream'});a.end(d)})}).listen(0,()=>r(s))});
+/* shared files come from the local clones, everything else outside is blocked */
+exports.route=async c=>{await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith('http://127.0.0.1'))return r.continue();const m=u.match(/^https:\/\/itsdrdan\.github\.io\/([^?]*)/);if(m&&fs.existsSync(path.join(ROOT,m[1])))return r.fulfill({path:path.join(ROOT,m[1])});r.abort()})};
+exports.chromium=chromium;

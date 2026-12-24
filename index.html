@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- ============================================================================
+ BEAKERS & BEASTS!  ·  ItsDrDan  ·  CHEM 3A  ·  a tabletop-style dungeon crawl for the whole course (original design)
+ A party of two explores a random dungeon map (12 rooms on a 4 × 4 grid). Chemistry decides every hit, block, lock and trap;
+ the dice only add a bonus after a right answer, and a wrong answer can never be saved by a roll.
+ Files: assets/chem.js (question generators + grading, no DOM) · assets/world.js (floors, beasts, heroes, gear, map maker)
+        assets/bank.js (offline questions, written by tools/build-bank.js) · assets/game.js (the game) · assets/art/ (pictures)
+ Shared pieces: chemparse.v2, tour.v2, calc.v2, track, present, embed (ddView), party, replay (ddReplay), project (?project).
+ Modes: 🕯️ Apprentice Hall → 🏰 Delve + 📅 Daily Dungeon + 🪞 Mirror Room → 📜 The Trial.
+ Deep links: ?mode=learn|delve|daily|mirror|trial · ?floor=1..5 · ?ch=4,5 · ?level=story|hero|legend · ?try=<engine>:<chapter>  (?mute=1 for tests)
+ Checks: tools/check.js (every generator, map and grader) · tools/check-play.js (plays the game in a browser)
+ Version 1.0 (2026-12-23)
+============================================================================ -->
+<title>Beakers &amp; Beasts! • ItsDrDan • CHEM 3A</title>
+<meta name="description" content="A dungeon adventure where chemistry lands every hit. Explore, forge, balance and block your way through all of CHEM 3A. By Dr. Dan.">
+<meta property="og:image" content="https://itsdrdan.github.io/beakersbeasts/share.jpg"><meta property="og:title" content="Beakers &amp; Beasts!"><meta property="og:description" content="A CHEM 3A dungeon adventure: every hit needs a right answer.">
+<link rel="icon" href="assets/art/logo.webp">
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script>window.ddCalcOpts={hint:'#panel button.dd-hint.math',top:'#tourSlot'};/* a Calculator button only next to Hint on math questions */</script>
+<script src="https://itsdrdan.github.io/games/brand/calc.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/replay.v1.js" defer></script>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+<style>html{touch-action:manipulation;background:#1b1226}/* no zoom on a quick double tap */</style>
+<link rel="stylesheet" href="assets/game.css?v=100">
+</head><body>
+<div id="sr" class="vh" aria-live="polite"></div>
+<div id="wrap">
+<header class="hero" id="top">
+  <div class="hero-in"><img class="hero-logo" src="assets/art/logo.webp" alt="" width="150" height="150">
+  <div><p class="badge">ItsDrDan • CHEM 3A</p><h1>Beakers <i>&amp;</i> Beasts!</h1><p class="lede">Every hit needs a right answer. The dice only add the shine.</p></div></div>
+</header>
+<main id="home">
+  <div class="bar"><span id="tourSlot"></span><button type="button" class="dd-btn-quiet" id="setBtn">⚙️ Settings</button><details class="dd-tips" id="tips"><summary>More tips</summary><ul>
+    <li>Right on the first try hits hardest. A second try still hits, but lighter.</li><li>A hint is always free to open. You only skip the bonus die.</li><li>Right answers and blocks fill ✦ charge. Two charges cast a Spell.</li><li>You need 3 seals to open the boss door. Other rooms are optional.</li><li>Missed ideas come back later in the Mirror Room.</li></ul></details></div>
+  <div id="resume"></div>
+  <div id="modes"></div>
+  <div id="setup"></div>
+  <div class="cols"><section class="card" id="progress"></section><section class="card" id="books"></section></div>
+  <p class="foot">Saved on this device only. An original game by Dr. Dan (ItsDrDan). Art made with ChatGPT from his designs.</p>
+</main>
+<main id="play" hidden><h1 class="vh">Beakers &amp; Beasts! dungeon</h1>
+  <div id="stage" class="stage"><div id="scene"></div><div id="hud"></div></div>
+  <section id="panel" class="panel" aria-label="Your move"></section>
+</main>
+</div>
+<div id="modal" hidden></div>
+<script src="assets/chem.js?v=100"></script>
+<script src="assets/world.js?v=100"></script>
+<script src="assets/bank.js?v=100"></script>
+<script src="assets/game.js?v=100"></script>
+<script>
+const TOUR_STEPS=[
+ ['#modes','<b>Start with Apprentice Hall</b> to learn each move. Then <b>Delve</b> for the real adventure, or play today’s <b>Daily Dungeon</b>. <b>The Trial</b> tests you with no hints.'],
+ ['#floorPick','Pick a <b>floor</b>. Each floor covers a group of chapters. Or choose your own chapters.'],
+ ['#partyPick','Pick a <b>leader</b> and a <b>companion</b>. Each one plays differently. The chemistry stays the same. Then pick a level and <b>Enter the dungeon</b>.'],
+ ['#progress','Your XP, chapter skills and missed ideas live here. Saved on this device.']];
+if(window.ddTour)ddTour.init({id:'beakersbeasts',button:'#tourSlot',steps:()=>{BB.tourPrep();return TOUR_STEPS},isNew:()=>BB.isNew()});
+</script>
+</body></html>
