@@ -27,7 +27,7 @@
 <script src="https://itsdrdan.github.io/games/brand/replay.v1.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <style>html{touch-action:manipulation;background:#1b1226}/* no zoom on a quick double tap */</style>
-<link rel="stylesheet" href="assets/game.css?v=120">
+<link rel="stylesheet" href="assets/game.css?v=130">
 </head><body>
 <div id="sr" class="vh" aria-live="polite"></div>
 <div id="wrap">
@@ -37,7 +37,7 @@
 </header>
 <main id="home">
   <div class="bar"><span id="tourSlot"></span><button type="button" class="dd-btn-quiet" id="setBtn">⚙️ Settings</button><details class="dd-tips" id="tips"><summary>More tips</summary><ul>
-    <li>Right on the first try hits hardest. A second try still hits, but lighter.</li><li>A hint is always free to open. You only skip the bonus die.</li><li>Right answers and blocks fill ✦ charge. Two charges cast a Spell.</li><li>Every beast has a trick that fits its chemistry. The damage on each move already counts it.</li><li>Three first-try answers in a row start a 🔥 combo for extra damage.</li><li>When you cast a Spell, stop the spark in the middle for a bonus. It never costs you anything.</li><li>A boss makes a last stand: one problem in three steps. Each right step breaks a plate.</li><li>You need 3 seals to open the boss door. Other rooms are optional.</li><li>Every chapter has two beasts. The Beast Book keeps the ones you tame.</li><li>Missed ideas come back later in the Mirror Room.</li></ul></details></div>
+    <li>Right on the first try hits hardest. A second try still hits, but lighter.</li><li>A hint is always free to open. You only skip the bonus die.</li><li>Right answers and blocks fill ✦ charge. Two charges cast a Spell.</li><li>Every beast has a trick that fits its chemistry. The damage on each move already counts it.</li><li>Three first-try answers in a row start a 🔥 combo for extra damage.</li><li>When you cast a Spell, stop the spark in the middle for a bonus. It never costs you anything.</li><li>A boss makes a last stand: one problem in three steps. Each right step breaks a plate.</li><li>A ⚡ Quick delve and the Daily Dungeon need 1 seal to open the boss door. A full delve needs 3. Other rooms are optional.</li><li>After you tame a beast, one question asks why its trick worked. You can’t lose hearts on it.</li><li>🎯 My weakest builds a dungeon from the chapters you miss most. It shows up after a few answers.</li><li>Every chapter has two beasts. The Beast Book keeps the ones you tame.</li><li>Missed ideas come back later in the Mirror Room.</li></ul></details></div>
   <div id="resume"></div>
   <div id="modes"></div>
   <div id="setup"></div>
@@ -50,17 +50,18 @@
 </main>
 </div>
 <div id="modal" hidden></div>
-<script src="assets/chem.js?v=120"></script>
-<script src="assets/world.js?v=120"></script>
-<script src="assets/bank.js?v=120"></script>
-<script src="assets/game.js?v=120"></script>
+<script src="assets/chem.js?v=130"></script>
+<script src="assets/world.js?v=130"></script>
+<script src="assets/bank.js?v=130"></script>
+<script src="assets/game.js?v=130"></script>
 <script>
 const TOUR_STEPS=[
  ['#modes','<b>Start with Apprentice Hall</b> to learn each move. Then <b>Delve</b> for the real adventure, or play today’s <b>Daily Dungeon</b>. <b>The Trial</b> is final exam prep with no hints. You can limit it to the chapters you have covered.'],
  ['#floorPick','Pick a <b>floor</b>. Each floor covers a group of chapters. Or choose your own chapters.'],
+ ['#lenPick','Pick <b>⚡ Quick</b> for about 10 minutes, or a <b>full delve</b> when you have more time.'],
  ['#partyPick','Pick a <b>leader</b> and a <b>companion</b>. Each one plays differently. The chemistry stays the same. Then pick a level and <b>Enter the dungeon</b>.'],
- ['#modes','<b>In a fight:</b> read the beast’s trick, then pick the move that beats it. Three first-try answers in a row build a 🔥 combo. A Spell can be <b>charged</b> for a bonus. Bosses end with a <b>last stand</b>, one problem in three steps.'],
- ['#progress','Your XP, chapter skills and missed ideas live here. Saved on this device.']];
+ ['#modes','<b>In a fight:</b> read the beast’s trick, then pick the move that beats it. After you tame it, one question asks <b>why the trick worked</b>. Three first-try answers in a row build a 🔥 combo. A Spell can be <b>charged</b> for a bonus. Bosses end with a <b>last stand</b>, one problem in three steps.'],
+ ['#progress','Your XP, chapter skills and missed ideas live here. After a few answers, <b>🎯 Practice my weakest</b> builds a dungeon from the chapters you miss most. Saved on this device.']];
 /* a student who starts playing in the first second should not get the tour over the dungeon */
 document.getElementById('home').addEventListener('click',e=>{if(e.target.closest('#go,#resBtn')&&!(window.ddTour&&ddTour.active()))try{localStorage.setItem('ddTour.beakersbeasts','1')}catch(x){}},true);
 if(window.ddTour)ddTour.init({id:'beakersbeasts',button:'#tourSlot',steps:()=>{BB.tourPrep();return TOUR_STEPS},isNew:()=>BB.isNew()});

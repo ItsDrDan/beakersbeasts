@@ -2,23 +2,26 @@
 
 Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Live at https://itsdrdan.github.io/beakersbeasts/ (off the Study Hub until Dr. Dan vets it).
 
-Current version: 1.2
+Current version: 1.3
 
 - **Chemistry decides, dice decorate.** A right answer always hits, blocks or opens. The die only adds bonus damage, coins or better loot after a right answer. A wrong answer always says why.
-- **A delve:** 12 random rooms. Collect 3 seals (beasts, sealed door, chasm, mirror) to open the boss door. Camp, treasure and Fitch's stall are optional.
+- **Two lengths:** ⚡ Quick (the default, about 10 minutes, 11 to 21 questions in bot runs: 6 rooms, 1 seal, a shorter boss) and Full (12 rooms, 3 seals, 32 to 48 questions). The Daily Dungeon is always quick.
+- **A full delve:** 12 random rooms. Collect 3 seals (beasts, sealed door, chasm, mirror) to open the boss door. Camp, treasure and Fitch's stall are optional.
 - **Moves:** Strike (question bank), Block (match the bolt to a shield), and Spells that cost 2 charge: Shatter, Chain Spark, True Aim, Leap Strike, Forge Bolt, Balance Blast. Bosses hide behind a rune shield that must be broken twice.
 - **Modes:** 🕯️ Apprentice Hall (8 lessons) → 🏰 Delve (5 floors or any chapters), 📅 Daily Dungeon (same for everyone), 🪞 Mirror Room (missed ideas, shared `ddReplay`) → 📜 The Trial (final exam prep: one question per chapter, one try, no hints; or only Chapters 1 to N, 10 questions or more).
+- **🔎 Why it worked:** after a beast is tamed, one question asks why its trick works (`WHY` in `assets/world.js`, two per beast). No hearts at risk. A beast stops asking once both were right on the first try. Review key `w:beast:n`.
+- **🎯 My weakest:** builds a dungeon from up to three chapters under 80% on at least 3 recent first tries.
 - **Heroes** change play, not the chemistry: Tamsin (+2 hearts), Osric (still rolls after a hint), Pippa (starts with a Spell), Sol (heals after fights). The companion helps once a fight.
 - **No clock** unless a student turns on Swift Block in Settings.
 - **Files:** `assets/chem.js` (generated questions and grading), `assets/world.js` (floors, beasts, gear, map maker), `assets/bank.js` (offline bank questions, written by `tools/build-bank.js`; the live bank in `questionbank` is used when it loads), `assets/game.js`, `assets/game.css`, `assets/art/`.
-- **Deep links:** `?mode=learn|delve|daily|mirror|trial`, `?floor=1..5`, `?ch=4,5`, `?level=story|hero|legend`, `?try=<move>:<chapter>` (moves: mc, guard, taps, order, dial, bridge, forge, balance), `&beast=1..28` puts that beast in every beast room (with `ch`), `&go` starts at once, `&mute=1&preview=1` for tests, `&fast` shortens animations, `&snap` uses only the offline bank.
+- **Deep links:** `?mode=learn|delve|daily|mirror|trial`, `?floor=1..5`, `?len=quick|full`, `?try=why:1..28`, `?ch=4,5`, `?level=story|hero|legend`, `?try=<move>:<chapter>` (moves: mc, guard, taps, order, dial, bridge, forge, balance), `&beast=1..28` puts that beast in every beast room (with `ch`), `&go` starts at once, `&mute=1&preview=1` for tests, `&fast` shortens animations, `&snap` uses only the offline bank.
 - **Shared pieces:** chemparse, tour.v2, calc.v2, track, present (Class Game), project (`?project`), embed (ddView), party, replay.
 - **Vetting:** `vet.html` (rebuild with `node tools/make-vet.js`). `meta.json` has `"display": false` so the Study Hub does not list it; remove that line when Dr. Dan approves it.
 
 ## Checks
 
 - `node tools/check.js`: 168,000 generated questions (one right answer, no repeats, planks and charges and atoms re-worked, slips never graded right), every bank question, 4,000 maps (no dead ends).
-- `node tools/check-play.js [moves|delve|modes] [phone,sideways,desktop,small,projector,tablet] [1/3]`: a bot plays with real taps, sometimes answers wrong, and checks sizes, buttons and the Next button.
+- `node tools/check-play.js [moves|delve|quick|modes] [phone,sideways,desktop,small,projector,tablet] [1/3]`: a bot plays with real taps, sometimes answers wrong, and checks sizes, buttons and the Next button.
 
 ## Which chapter a bank question belongs to
 
@@ -26,6 +29,7 @@ Current version: 1.2
 
 ## Versions
 
+- v1.3 (2026-12-24): ⚡ Quick delves and a shorter Daily Dungeon, 🔎 Why it worked questions (56), 🎯 My weakest chapters, and the Mirror Room count now shows as soon as the page opens. After "So close!" the next number starts a fresh answer.
 - v1.2 (2026-12-23): 14 new beasts, a second one for every chapter, each with its own trick; the Trial can stop at the chapter class has reached; 51 bank questions moved to the chapter that teaches them and 4 left out.
 - v1.1 (2026-12-23): every beast has its own trick, boss last stands (linked three-step problems), combos, charged Spells, and fixes for projector and Class Game use.
 - v1.0 (2026-12-23): first playable version.
