@@ -22,4 +22,5 @@ Current version: 1.0
 
 ## Versions
 
+- v1.1 (2026-12-23): every beast has its own trick, boss last stands (linked three-step problems), combos, charged Spells, and fixes for projector and Class Game use.
 - v1.0 (2026-12-23): first playable version.

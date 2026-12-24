@@ -132,3 +132,12 @@ html.dd-proj .stage{max-height:30vh}
 @media (hover:hover){.mode:hover,.pickc:hover{filter:brightness(1.03)}.act:not(:disabled):hover{border-color:var(--accent)}.choice:not(:disabled):hover{border-color:var(--accent)}.shield:not(:disabled):hover{background:#6a3fb8}}   /* no stuck outline after a tap */
 @media (max-width:999px) and (orientation:landscape) and (max-height:520px){.fig{object-position:50% 100%}.fig.lead{max-width:42%}.fig.comp{max-width:35%}.fig.foe{max-width:45%}.fig.foe.boss{max-width:56%}}   /* tall stage when Safari hides its bars */
 @media (max-width:639px) and (orientation:portrait){#play:has(#lk) .stage{aspect-ratio:2}}   /* number questions: keep the Calculator button above the phone browser bar */
+/* v1.1: tricks, combo, charge meter, last stand */
+.trk.now{background:#efe4fb;border:1.5px solid #c9b2ea;border-radius:12px;padding:7px 11px;margin:0 0 9px;font-size:15.5px;line-height:1.3;color:#33204d}
+.pill.combo.hot{background:#8a2b06;border-color:#ffc46b}.plates{font-size:clamp(19px,2vw,28px);letter-spacing:3px;line-height:1.2;margin-top:2px}.plates .off{opacity:.22;filter:grayscale(1)}
+.aura.gold{border-color:#ffd257;background:radial-gradient(#ffd25722,#ffd25755);box-shadow:0 0 30px #ffd257aa inset,0 0 24px #ffd25788}
+.meter{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:58px;border-radius:14px;overflow:hidden;border:2px solid #4b3a5e;margin:12px 0}.meter span{display:grid;place-content:center;font-weight:800;font-size:18px;background:#e9dff5;color:#33204d}.meter span:nth-child(2),.meter span:nth-child(4){background:#d3b8f0}.meter .mid{background:#ffd257}
+#spark{position:absolute;top:-2px;bottom:-2px;left:0;width:10px;margin-left:-5px;border-radius:6px;background:#fff;border:3px solid #2a2038;animation:spark 1.5s ease-in-out infinite alternate}@keyframes spark{from{left:3%}to{left:97%}}
+.dice .big{font-size:1.35em}.parts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 0}.parts span{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:3px 9px;font-size:14.5px}
+.bq{display:inline-block;background:#fff3c9;border-radius:10px;padding:0 .35em;margin-right:.15em}
+.shield .nuc .az{font-size:.88em}
