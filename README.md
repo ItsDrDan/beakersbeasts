@@ -2,7 +2,7 @@
 
 Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Live at https://itsdrdan.github.io/beakersbeasts/ and on the Study Hub (approved by Dr. Dan 2026-12-24).
 
-Current version: 1.5
+Current version: 1.6
 
 - **Chemistry decides, dice decorate.** A right answer always hits, blocks or opens. The die only adds bonus damage, coins or better loot after a right answer. A wrong answer always says why.
 - **Two lengths:** ⚡ Quick (the default, about 10 minutes, 11 to 21 questions in bot runs: 6 rooms, 1 seal, a shorter boss) and Full (12 rooms, 3 seals, 32 to 48 questions). The Daily Dungeon is always quick.
@@ -10,6 +10,7 @@ Current version: 1.5
 - **Moves:** Strike (question bank), Block (match the bolt to a shield), and Spells that cost 2 charge: Shatter, Chain Spark, True Aim, Leap Strike, Forge Bolt, Balance Blast. Bosses hide behind a rune shield that must be broken twice.
 - **Modes:** 🕯️ Apprentice Hall (8 lessons) → 🏰 Delve (5 floors or any chapters), 📅 Daily Dungeon (same for everyone), 🪞 Mirror Room (missed ideas, shared `ddReplay`) → 📜 The Trial (final exam prep: one question per chapter, one try, no hints; or only Chapters 1 to N, 10 questions or more).
 - **🔎 Why it worked:** after a beast is tamed, one question asks why its trick works (`WHY` in `assets/world.js`, two per beast). No hearts at risk. A beast stops asking once both were right on the first try. Review key `w:beast:n`.
+- **🐾 Rematches (spaced review):** a tamed beast comes back after 2 days for three questions from its chapter (Strike, Block, Spell). Two first-try answers raise its rank and lengthen the gap: 🥉 5 days, 🥈 14, 🥇 30. Fewer than two: it returns tomorrow and keeps its rank. Taming a due beast in a dungeon with two thirds of its chapter questions right on the first try counts too, and new dungeons (not the Daily) pick due beasts first. Saved in `J.back[beast] = [rank, day due]`; code: `backs()`, `backDue()`, `backDone()`, `rematch()`.
 - **🎯 My weakest:** builds a dungeon from up to three chapters under 80% on at least 3 recent first tries.
 - **Heroes** change play, not the chemistry: Tamsin (+2 hearts), Osric (still rolls after a hint), Pippa (starts with a Spell), Sol (heals after fights). The companion helps once a fight.
 - **No clock** unless a student turns on Swift Block in Settings.
@@ -29,6 +30,7 @@ Current version: 1.5
 
 ## Versions
 
+- v1.6 (2026-12-24): 🐾 beasts come back for spaced rematches with Bronze, Silver and Gold ranks. Block questions on solubility, gas laws and oxidation lost their giveaway third choice, and the thinnest wrong-answer notes now give the reason.
 - v1.5 (2026-12-24): ⚡ Quick start at the top of the page on phones and tablets (last choices, one tap; new students get lesson 1), and the start button stays in reach while choosing. Map finds: a hidden room after 5 first-try answers in a row (8 in a full delve) with one of three crystals (`W.BOONS`, kept in `run.boon`), one elite beast that can always be skipped (`W.elites`, `room.el`), and a fork with a safe Lantern path and a risky Thorn path. On big screens the map panel shows nearby beasts and their tricks, gear, and chapters to work on (`deskInfo()`). Older saved runs still open.
 - v1.4 (2026-12-24): 🗺️ a real dungeon map: a painted cave floor for each area (`mapground-1..5`), rooms seen from above (`node-*`), winding tunnels, fog over unexplored rooms, and both heroes walk the tunnels. The random map maker (`W.makeMap`) did not change, so saved runs and the Daily Dungeon still work; `mapGeo()` places the rooms and `walk()` moves the party.
 - v1.3 (2026-12-24): ⚡ Quick delves and a shorter Daily Dungeon, 🔎 Why it worked questions (56), 🎯 My weakest chapters, and the Mirror Room count now shows as soon as the page opens. After "So close!" the next number starts a fresh answer.

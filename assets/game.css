@@ -162,3 +162,8 @@ html.dd-proj .stage{max-height:30vh}
 @media (min-width:1000px){.qs{display:none}.mapv~.panel .gp{display:none}.desk{display:grid;gap:12px;margin-top:14px}.desk section{background:#fff;border:1.5px solid var(--line2);border-radius:14px;padding:10px 12px}.desk h3{font:600 17px/1.2 var(--font-display,Fredoka);margin:0 0 6px}.di{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;padding:4px 0}.di img{width:48px;height:48px;object-fit:contain}.di .em{font-size:30px;text-align:center}.di p{margin:0;font-size:15px;line-height:1.35}.wk{display:grid;grid-template-columns:minmax(0,1fr) 90px 42px;gap:10px;align-items:center;font-size:15px;font-weight:700;padding:3px 0}.wk i{height:10px;border-radius:6px;background:#eadfca;overflow:hidden}.wk i b{display:block;height:100%;background:#d9921a}.wk span:last-child{text-align:right}}
 @media (prefers-reduced-motion:reduce){.rm.fresh{animation:none}}
 @media (max-width:360px){.heroes{grid-template-columns:1fr}}
+/* v1.6: beasts that come back */
+.backc{margin-bottom:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}.backc .dd-wide{grid-column:1/-1}.bks{display:flex}.bks img{width:58px;height:58px;object-fit:contain}.bks img+img{margin-left:-20px}
+.shelf button{position:relative}.shelf .rk{position:absolute;top:2px;right:2px;font-size:26px;line-height:1}
+@media (max-width:430px){.backc{grid-template-columns:1fr}.bks{justify-content:center}.bks img{width:70px;height:70px}.bks img+img{margin-left:0}}
+@media (min-width:1000px){.backc{grid-template-columns:auto minmax(0,1fr) auto}.backc .dd-wide{grid-column:auto;width:auto;padding-left:22px;padding-right:22px}.bks img{width:72px;height:72px}}
