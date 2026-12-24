@@ -27,7 +27,7 @@
 <script src="https://itsdrdan.github.io/games/brand/replay.v1.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <style>html{touch-action:manipulation;background:#1b1226}/* no zoom on a quick double tap */</style>
-<link rel="stylesheet" href="assets/game.css?v=171">
+<link rel="stylesheet" href="assets/game.css?v=190">
 </head><body>
 <div id="sr" class="vh" aria-live="polite"></div>
 <div id="wrap">
@@ -37,12 +37,13 @@
 </header>
 <main id="home">
   <div class="bar"><span id="tourSlot"></span><button type="button" class="dd-btn-quiet" id="setBtn">⚙️ Settings</button><details class="dd-tips" id="tips"><summary>More tips</summary><ul>
-    <li>Right on the first try hits hardest. A second try still hits, but lighter.</li><li>A hint is always free to open. You only skip the bonus die.</li><li>Right answers and blocks fill ✦ charge. Two charges cast a Spell.</li><li>Every beast has a trick that fits its chemistry. The damage on each move already counts it.</li><li>Three first-try answers in a row start a 🔥 combo for extra damage.</li><li>When you cast a Spell, stop the spark in the middle for a bonus. It never costs you anything.</li><li>A boss makes a last stand: one problem in three steps. Each right step breaks a plate.</li><li>A ⚡ Quick delve and the Daily Dungeon need 1 seal to open the boss door. A full delve needs 3. Other rooms are optional.</li><li>After you tame a beast, one question asks why its trick worked. You can’t lose hearts on it.</li><li>🎯 My weakest builds a dungeon from the chapters you miss most. It shows up after a few answers.</li><li>On the map, 5 first-try answers in a row (8 in a full delve) open a hidden room. Pick one crystal to keep for that dungeon.</li><li>An elite beast glows purple. It has more health and harder questions, and it always guards treasure. You can skip it.</li><li>At a fork, the Lantern path is safe. The Thorn path can cost 2 hearts, but it leads to treasure.</li><li>Every chapter has two beasts. The Beast Book keeps the ones you tame.</li><li>Tamed beasts come back after 2 days for a rematch: three questions. Two right on the first try raise the beast to 🥉, 🥈, then 🥇.</li><li>📽️ Class Boss: the class fights one colossal monster together. If the vote is split, talk it over and vote again. Nothing is graded.</li><li>Missed ideas come back later in the Mirror Room.</li></ul></details></div>
+    <li>Right on the first try hits hardest. A second try still hits, but lighter.</li><li>A hint is always free to open. You only skip the bonus die.</li><li>Right answers and blocks fill ✦ charge. Two charges cast a Spell.</li><li>Every beast has a trick that fits its chemistry. The damage on each move already counts it.</li><li>Three first-try answers in a row start a 🔥 combo for extra damage.</li><li>When you cast a Spell, stop the spark in the middle for a bonus. It never costs you anything.</li><li>A boss makes a last stand: one problem in three steps. Each right step breaks a plate.</li><li>A ⚡ Quick delve and the Daily Dungeon need 1 seal to open the boss door. A full delve needs 3. Other rooms are optional.</li><li>After you tame a beast, one question asks why its trick worked. You can’t lose hearts on it.</li><li>🎯 My weakest builds a dungeon from the chapters you miss most. It shows up after a few answers.</li><li>On the map, 5 first-try answers in a row (8 in a full delve) open a hidden room. Pick one crystal to keep for that dungeon.</li><li>An elite beast glows purple. It has more health and harder questions, and it always guards treasure. You can skip it.</li><li>At a fork, the Lantern path is safe. The Thorn path can cost 2 hearts, but it leads to treasure.</li><li>Every chapter has two beasts. The Beast Book keeps the ones you tame.</li><li>Tamed beasts come back after 2 days for a rematch: three questions. Two right on the first try raise the beast to 🥉, 🥈, then 🥇.</li><li>📽️ Class Boss: the class fights one colossal monster together. If the vote is split, talk it over and vote again. Nothing is graded.</li><li>🛡️ My hero: the gear you earn here shows up when you join a Class Boss. A hero code brings it to another device.</li><li>Missed ideas come back later in the Mirror Room.</li></ul></details></div>
   <div id="resume"></div>
   <div id="back"></div>
   <div id="modes"></div>
   <div id="setup"></div>
   <div class="cols"><section class="card" id="progress"></section><section class="card" id="books"></section></div>
+  <section class="card" id="heroCard"></section>
   <section class="card cbc" id="classBoss"><img src="assets/art/colossus-6.webp" alt="" loading="lazy" width="1672" height="941"><div><h2>📽️ Class Boss</h2><p class="note">Your whole class against one colossal monster. Your instructor starts it on the big screen, and you answer on your phone.</p></div><div class="cbb"><a class="dd-btn-quiet" href="join/">Join with a code</a><a class="dd-btn-quiet" href="class/">Start one (instructors)</a></div></section>
   <p class="foot">Saved on this device only. An original game by Dr. Dan (ItsDrDan). Art made with ChatGPT from his designs.</p>
 </main>
@@ -52,10 +53,12 @@
 </main>
 </div>
 <div id="modal" hidden></div>
-<script src="assets/chem.js?v=171"></script>
-<script src="assets/world.js?v=171"></script>
-<script src="assets/bank.js?v=171"></script>
-<script src="assets/game.js?v=171"></script>
+<script src="assets/chem.js?v=190"></script>
+<script src="assets/world.js?v=190"></script>
+<script src="assets/bank.js?v=190"></script>
+<script src="assets/pixels.js?v=190"></script>
+<script src="assets/hero.js?v=190"></script>
+<script src="assets/game.js?v=190"></script>
 <script>
 const TOUR_STEPS=[
  ['#modes','<b>Start with Apprentice Hall</b> to learn each move. Then <b>Delve</b> for the real adventure, or play today’s <b>Daily Dungeon</b>. <b>The Trial</b> is final exam prep with no hints. You can limit it to the chapters you have covered.'],
@@ -66,7 +69,8 @@ const TOUR_STEPS=[
  ['#modes','<b>On the map:</b> tap a glowing room. A fork offers a calm path or a risky one with treasure. A purple <b>elite</b> beast is tougher and guards treasure. A streak of first-try answers opens a <b>hidden room</b> with a crystal that helps for the whole dungeon.'],
  ['#progress','Your XP, chapter skills and missed ideas live here. After a few answers, <b>🎯 Practice my weakest</b> builds a dungeon from the chapters you miss most. Saved on this device.'],
  ['#books','Tamed beasts <b>come back after a few days</b>. A card at the top of the page tells you when. Answer three quick questions to raise a beast to 🥉 Bronze, 🥈 Silver, then 🥇 Gold.'],
- ['#classBoss','<b>Class Boss</b> is for the whole class. When your instructor puts a boss on the big screen, tap <b>Join with a code</b>, pick a tiny hero and answer on your phone. Every right answer is a hit.']];
+ ['#heroCard','<b>My hero</b> is you in the Class Boss. Tame beasts and beat bosses to earn a cape, pals, a crown and wings. Tap a locked piece to see how to earn it. Gear is for looks only. If you join class on another device, type your <b>hero code</b> there.'],
+ ['#classBoss','<b>Class Boss</b> is for the whole class. When your instructor puts a boss on the big screen, tap <b>Join with a code</b>. Your hero stands with the class, and you answer on your phone. Every right answer is a hit.']];
 /* inside Canvas the class boss opens in its own tab */
 if(window.top!==window)document.querySelectorAll('.cbb a').forEach(a=>{a.target='_blank';a.rel='noopener'});
 /* a student who starts playing in the first second should not get the tour over the dungeon */

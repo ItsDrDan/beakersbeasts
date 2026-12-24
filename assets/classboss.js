@@ -1,16 +1,17 @@
-/* Beakers & Beasts!  classboss.js: the whole class fights one colossal boss (v1.8: every student picks a pixel hero, assets/pixels.js).
+/* Beakers & Beasts!  classboss.js: the whole class fights one colossal boss (v1.9: pixel heroes with gear from the solo game, hero.js, and made-up questions, classq.js).
    class/ = the teacher's projector (host). join/ = a student's phone.
    Phone link: the Final Boss Class Game's finalexam/assets/cgnet.js and its Firebase rules, unchanged: games/<code>/{host, made, pub, players, ans}.
    ?net=local tests everything in one browser. Phones get only a question id and the order of its choices, and read the words from their own
    copy of bank.js, so a room can never put its own text or code on a phone. Nothing is graded, tracked or saved to a report. */
 (() => {
 'use strict';
-const W = window.BB_WORLD, PX = window.BBPX, BANK = window.BB_BANK.mc, P = new URLSearchParams(location.search), HOST = document.body.classList.contains('host'), root = document.getElementById('cb');
+const W = window.BB_WORLD, PX = window.BBPX, CQ = window.BBCQ, HR = window.BBHERO, BANK = window.BB_BANK.mc, P = new URLSearchParams(location.search), HOST = document.body.classList.contains('host'), root = document.getElementById('cb');
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LET = 'ABCD', LINK = '../../finalexam/assets/', LOCAL = P.get('net') === 'local', RM = matchMedia('(prefers-reduced-motion: reduce)').matches, FAST = P.has('fast');
 const NEED = 60, LS = 'itsdrdan-bb-classboss', wait = ms => new Promise(r => setTimeout(r, FAST ? 10 : ms));
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 const BY = {}; for (let c = 1; c <= 14; c++) BANK[c].forEach(q => { BY[q.id] = q; q.ch = c; });
+const ask4 = id => typeof id === 'string' ? BY[id] || CQ.make(id) : null;   /* a bank question, or one built from its id */
 const loaded = {}, load = src => loaded[src] || (loaded[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; no(new Error(src)); }; document.head.appendChild(s); }));
 const openNet = () => load(LINK + 'cgnet.js').then(() => CGNET.open());
 const badName = n => window.cgBadName ? cgBadName(n) : false;
@@ -30,7 +31,7 @@ if (HOST) host(); else phone();
 /* =============== the projector =============== */
 function host() {
   let net = null, B = null, tick = 0, offA = null, offP = null, players = {}, snd = !P.has('mute'), AC = null, busy = false;
-  const S = Object.assign({ boss: 1, ch: [1, 2, 3], n: 6, sec: 60 }, (ls(LS + '-set') || {}));
+  const S = Object.assign({ boss: 1, ch: [1, 2, 3], n: 6, sec: 60, calc: 1 }, (ls(LS + '-set') || {}));
   if (!BOSS[S.boss]) S.boss = 1; S.ch = (Array.isArray(S.ch) ? S.ch : []).filter(c => BANK[c]); if (!S.ch.length) S.ch = BOSS[S.boss].ch.slice();
   root.innerHTML = '<div id="sky"><div id="mon"></div><div id="dim"></div></div><div id="army" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div><div id="ui"></div><div id="live" class="vh" aria-live="polite"></div>';
   const say = t => { $('live').textContent = String(t).replace(/<[^>]+>/g, ' '); };
@@ -41,9 +42,9 @@ function host() {
   function note(t) { let e = $('note'); if (!e) { e = document.createElement('div'); e.id = 'note'; document.body.appendChild(e); } e.textContent = t; e.className = 'on'; clearTimeout(note.t); note.t = setTimeout(() => { e.className = ''; }, 4500); }
   function scene(i, cls) { const m = $('mon'); m.dataset.b = i; m.style.backgroundImage = `url(../assets/art/colossus-${i}.webp), url(../assets/art/floor-${Math.min(i, 5)}.webp)`; $('sky').className = cls || ''; army(); }
   /* the class stands in front of the boss. Nobody is marked right or wrong up here: everyone hops on every hit */
-  const heroes = () => Object.keys(players).filter(u => players[u] && players[u].name && players[u].on !== false && PX.ok(players[u].m)).sort().map(u => players[u].m);
-  function army() { const e = $('army'), L = heroes(), k = L.join(); if (!e || e.dataset.k === k) return; e.dataset.k = k; e.style.setProperty('--n', L.length <= 8 ? 1 : L.length <= 20 ? .74 : L.length <= 40 ? .56 : .44); e.innerHTML = L.map((m, i) => PX.img(m).replace('<img ', `<img style="--d:${(i * 37 % 10) / 10}s" `)).join(''); }
-  const troops = () => { const n = {}; heroes().forEach(m => { const c = Math.floor(m / 12); n[c] = (n[c] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a]).map(c => `${n[c]} ${n[c] === 1 ? PX.CLASSES[c].n.toLowerCase() : PX.CLASSES[c].p}`).map(x => `<span>${x}</span>`).join(' · '); };
+  const heroes = () => Object.keys(players).filter(u => players[u] && players[u].name && players[u].on !== false && PX.ok(players[u].m)).sort().map(u => [players[u].m, HR.clean(players[u].tv)]);
+  function army() { const e = $('army'), L = heroes(), k = L.join(';'); if (!e || e.dataset.k === k) return; e.dataset.k = k; e.style.setProperty('--n', L.length <= 8 ? 1 : L.length <= 20 ? .74 : L.length <= 40 ? .56 : .44); e.innerHTML = L.map(([m, g], i) => PX.img(m, '', 0, g).replace('<img ', `<img style="--d:${(i * 37 % 10) / 10}s" `)).join(''); }
+  const troops = () => { const n = {}; heroes().forEach(([m]) => { const c = Math.floor(m / 12); n[c] = (n[c] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a]).map(c => `${n[c]} ${n[c] === 1 ? PX.CLASSES[c].n.toLowerCase() : PX.CLASSES[c].p}`).map(x => `<span>${x}</span>`).join(' · '); };
   const hop = () => { if (RM || FAST) return; $('army').querySelectorAll('img').forEach(i => i.animate([{ transform: 'none' }, { transform: 'translateY(-55%)', easing: 'ease-in' }, { transform: 'none' }], { duration: 420, delay: Math.random() * 260, iterations: 2, easing: 'ease-out' })); };
   function noise(kind) {
     if (!snd) return; try {
@@ -65,13 +66,14 @@ function host() {
       <h2>Pick the colossus</h2><div class="bosses" role="group" aria-label="Pick the colossus">${BOSS.map((b, i) => b ? `<button type="button" data-boss="${i}" aria-pressed="${i === S.boss}" style="background-image:url(../assets/art/colossus-${i}.webp)"><b>${b.n}</b><small>Ch ${b.ch[0]} to ${b.ch[b.ch.length - 1]}</small></button>` : '').join('')}</div>
       <h2>Chapters</h2><div class="chips" role="group" aria-label="Chapters">${Object.keys(BANK).map(c => `<button type="button" data-ch="${c}" aria-pressed="${S.ch.includes(+c)}" title="${esc(W.CH[c])}">${c}</button>`).join('')}</div><p class="note" id="chNote"></p>
       <div class="two"><div><h2>Questions</h2><div class="chips" role="group" aria-label="Questions">${[4, 6, 8, 12].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === S.n}">${n}</button>`).join('')}</div></div>
-      <div><h2>Time for each</h2><div class="chips" role="group" aria-label="Time for each question">${[[30, '30 s'], [60, '60 s'], [90, '90 s'], [0, 'No timer']].map(n => `<button type="button" data-sec="${n[0]}" aria-pressed="${n[0] === S.sec}">${n[1]}</button>`).join('')}</div></div></div>
+      <div><h2>Time for each</h2><div class="chips" role="group" aria-label="Time for each question">${[[30, '30 s'], [60, '60 s'], [90, '90 s'], [0, 'No timer']].map(n => `<button type="button" data-sec="${n[0]}" aria-pressed="${n[0] === S.sec}">${n[1]}</button>`).join('')}</div></div>
+      <div><h2>Calculations</h2><div class="chips" role="group" aria-label="Calculations">${[[1, 'Yes'], [0, 'No']].map(n => `<button type="button" data-calc="${n[0]}" aria-pressed="${n[0] === S.calc}">${n[1]}</button>`).join('')}</div></div></div>
       <button type="button" class="dd-btn bigb" id="open">${B ? 'Same phones: start the battle →' : 'Open the room →'}</button>${B ? '<button type="button" class="dd-btn-quiet bigb" id="close">Close the room</button>' : ''}
-      <p class="note">The boss has enough strength that the class wins by getting about ${NEED}% right overall. Nothing is graded, and no scores are saved.</p></section></div>`;
+      <p class="note">The boss has enough strength that the class wins by getting about ${NEED}% right overall.${S.calc && S.sec ? ' Calculation questions get 30 more seconds.' : ''} Nothing is graded, and no scores are saved.</p></section></div>`;
     const redo = () => { ls(LS + '-set', S); const y = $('ui').scrollTop; setup(); $('ui').scrollTop = y; };
     root.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => { S.boss = +b.dataset.boss; S.ch = BOSS[S.boss].ch.slice(); redo(); });
     root.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const c = +b.dataset.ch; S.ch = S.ch.includes(c) ? S.ch.filter(x => x !== c) : S.ch.concat(c).sort((a, z) => a - z); redo(); });
-    root.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.n = +b.dataset.n; redo(); }); root.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { S.sec = +b.dataset.sec; redo(); });
+    root.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.n = +b.dataset.n; redo(); }); root.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { S.sec = +b.dataset.sec; redo(); }); root.querySelectorAll('[data-calc]').forEach(b => b.onclick = () => { S.calc = +b.dataset.calc; redo(); });
     $('chNote').textContent = S.ch.length ? S.ch.length === 14 ? 'All 14 chapters' : S.ch.map(c => W.CH[c]).join(' · ') : 'Pick at least one chapter.'; $('open').disabled = !S.ch.length;
     $('open').onclick = () => B ? begin() : open(); if ($('close')) $('close').onclick = close; if ($('resume')) $('resume').onclick = () => resume(old);
   }
@@ -87,7 +89,7 @@ function host() {
   async function close() { pub({ phase: 'end', closed: 1 }); if (offP) offP(); offP = null; const c = B.code; B = null; players = {}; ls(LS + '-live', null); setup(); await new Promise(r => setTimeout(r, 1500)); net.remove('games/' + c).catch(() => {}); }   /* the nicknames go with it */
   function who() {
     const n = here(), L = Object.entries(players).filter(([, p]) => p && p.name); if ($('count')) $('count').textContent = n; if ($('hereN')) $('hereN').textContent = n; army();
-    const e = $('names'); if (!e) return; e.innerHTML = L.length ? L.map(([u, p]) => `<button type="button" data-u="${esc(u)}" class="${p.on === false ? 'off' : ''}" title="Remove this player">${PX.img(p.m)}${badName(p.name) ? '🙈 Player' : esc(p.name)}</button>`).join('') : '<i>Waiting for the first adventurer…</i>';
+    const e = $('names'); if (!e) return; e.innerHTML = L.length ? L.map(([u, p]) => `<button type="button" data-u="${esc(u)}" class="${p.on === false ? 'off' : ''}" title="Remove this player">${PX.img(p.m, '', 0, HR.clean(p.tv))}${badName(p.name) ? '🙈 Player' : esc(p.name)}</button>`).join('') : '<i>Waiting for the first adventurer…</i>';
     e.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.dataset.t = b.innerHTML; b.textContent = 'Remove?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.innerHTML = b.dataset.t; } }, 3000); } else net.remove(`games/${B.code}/players/${b.dataset.u}`); });
     if ($('fight')) $('fight').disabled = !n;
   }
@@ -101,10 +103,11 @@ function host() {
 
   /* ---------- the battle ---------- */
   function draw() {   /* spread over the chapters, and skip questions this computer used lately */
-    const seen = new Set(ls(LS + '-seen') || []), sh = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), out = [], by = {};
-    S.ch.forEach(c => { const L = sh(BANK[c].filter(q => q.p.replace(/<[^>]+>/g, '').length < 360)); by[c] = L.filter(q => !seen.has(q.id)).concat(L.filter(q => seen.has(q.id))); });
-    while (out.length < S.n) sh(S.ch).forEach(c => { if (out.length < S.n && by[c].length) out.push(by[c].shift().id); });
-    ls(LS + '-seen', [...seen, ...out].slice(-120)); return out;
+    const seen = new Set(ls(LS + '-seen') || []), sh = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), out = [], by = {}, not = [];
+    S.ch.forEach(c => { const L = sh(BANK[c].filter(q => (S.calc || !q.calc) && q.p.replace(/<[^>]+>/g, '').length < 360)); by[c] = L.filter(q => !seen.has(q.id)).concat(L.filter(q => seen.has(q.id))); });
+    /* about half come from the bank and half are made up fresh; a battle never uses the same maker twice */
+    for (let guard = 0; out.length < S.n && guard < 60; guard++) sh(S.ch).forEach(c => { if (out.length >= S.n) return; const id = Math.random() < .5 || !by[c].length ? CQ.draw(c, { calc: !!S.calc, not }) : null; if (id) { not.push(id.split(':').slice(1, 4).join(':')); out.push(id); } else if (by[c].length) out.push(by[c].shift().id); });
+    ls(LS + '-seen', [...seen, ...out.filter(x => BY[x])].slice(-120)); return out;
   }
   async function begin() {
     if (busy) return; busy = true; B.round++; net.remove(`games/${B.code}/ans`).catch(() => {});
@@ -122,10 +125,10 @@ function host() {
   function fit() { const c = $('card'); if (!c) return; let f = Math.max(20, Math.min(42, innerWidth / 38)); c.style.setProperty('--f', f + 'px'); while (f > 15 && c.scrollHeight > c.clientHeight + 1) { f -= 1; c.style.setProperty('--f', f + 'px'); } }
   addEventListener('resize', fit);
   function between() { const g = B.g; if (g.over) return over(); scene(g.boss, low()); $('ui').innerHTML = bar() + `<div class="low3"><p class="speech">“${BOSS[g.boss].in}”</p><button type="button" class="dd-btn bigb" id="next">Next question →</button></div>`; tools(); pub({ phase: 'wait' }); $('next').onclick = ask; }
-  function ask() { const g = B.g, q = BY[g.ids[g.i]]; g.cur = { id: q.id, o: orderOf(q), v: 1, first: null }; keep(); vote(); }
-  function choices(c, r) { const q = BY[c.id]; return optsOf(q, c.o).map((x, k) => `<div class="opt${r ? c.o[k] === q.a ? ' right' : k === r.mw ? ' wrong' : '' : ''}"><i>${LET[k]}</i><span>${x}</span>${r ? `<em>${r.cnt[k]}</em><u style="width:${r.tot ? 100 * r.cnt[k] / r.tot : 0}%"></u>` : ''}</div>`).join(''); }
+  function ask() { const g = B.g, q = ask4(g.ids[g.i]); g.cur = { id: q.id, o: orderOf(q), v: 1, first: null }; keep(); vote(); }
+  function choices(c, r) { const q = ask4(c.id); return optsOf(q, c.o).map((x, k) => `<div class="opt${r ? c.o[k] === q.a ? ' right' : k === r.mw ? ' wrong' : '' : ''}"><i>${LET[k]}</i><span>${x}</span>${r ? `<em>${r.cnt[k]}</em><u style="width:${r.tot ? 100 * r.cnt[k] / r.tot : 0}%"></u>` : ''}</div>`).join(''); }
   function vote() {
-    const g = B.g, c = g.cur, q = BY[c.id]; c.ik = `r${g.round}q${g.i + 1}v${c.v}`; c.got = {}; c.closed = false; c.end = g.sec ? net.now() + g.sec * 1000 : 0; scene(g.boss, low()); noise('ask');
+    const g = B.g, c = g.cur, q = ask4(c.id); c.ik = `r${g.round}q${g.i + 1}v${c.v}`; c.got = {}; c.closed = false; c.end = g.sec ? net.now() + (g.sec + (q.calc ? 30 : 0)) * 1000 : 0; scene(g.boss, low()); noise('ask');
     const send = () => pub({ phase: 'q', ik: c.ik, id: c.id, o: c.o, end: c.end, v: c.v });
     send(); $('ui').innerHTML = bar() + `<section id="card" class="panelx q17"><p class="kick">${c.v > 1 ? '🗣️ Second vote · ' : ''}Ch ${q.ch} · ${esc(W.CH[q.ch])}</p><div class="stem">${q.p}</div><div class="opts17">${choices(c)}</div><div class="foot17"><span id="stat"></span>${g.sec ? '<button type="button" class="dd-btn-quiet" id="more">+30 s</button>' : ''}<button type="button" class="dd-btn" id="next">Close the vote</button></div></section>`;
     tools(); fit(); say(q.p); if (offA) offA(); offA = net.on(`games/${B.code}/ans/${c.ik}`, v => { if (!c.closed) { c.got = v || {}; stat(); } });
@@ -135,7 +138,7 @@ function host() {
     const c = B && B.g && B.g.cur; if (!c || c.closed || !$('stat')) return clearInterval(tick); const n = Object.keys(c.got).length, on = Math.max(here(), n), s = c.end ? Math.max(0, Math.ceil((c.end - net.now()) / 1000)) : 0;
     $('stat').innerHTML = `${c.end ? `<b class="${s <= 10 ? 'hot' : ''}">⏱ ${s} s</b> · ` : ''}<b>${n}</b> of ${on} answered`; if (on && n >= on) { c.all = c.all || Date.now(); if (Date.now() - c.all > (FAST ? 300 : 2000)) return shut(); } else c.all = 0; if (c.end && s <= 0) shut();
   }
-  function tally(c) { const q = BY[c.id], cnt = [0, 0, 0, 0]; Object.values(c.got).forEach(v => { if (v && v.a >= 0 && v.a < 4) cnt[v.a]++; }); const tot = cnt.reduce((a, b) => a + b, 0), a = c.o.indexOf(q.a); let mw = -1; cnt.forEach((n, k) => { if (k !== a && n && (mw < 0 || n > cnt[mw])) mw = k; }); return { cnt, tot, a, mw, pct: tot ? Math.round(100 * cnt[a] / tot) : 0 }; }
+  function tally(c) { const q = ask4(c.id), cnt = [0, 0, 0, 0]; Object.values(c.got).forEach(v => { if (v && v.a >= 0 && v.a < 4) cnt[v.a]++; }); const tot = cnt.reduce((a, b) => a + b, 0), a = c.o.indexOf(q.a); let mw = -1; cnt.forEach((n, k) => { if (k !== a && n && (mw < 0 || n > cnt[mw])) mw = k; }); return { cnt, tot, a, mw, pct: tot ? Math.round(100 * cnt[a] / tot) : 0 }; }
   /* voting is closed, the answer is still hidden: a class that is split can talk it over and vote once more */
   function shut() {
     const g = B.g, c = g.cur; if (c.closed) return; c.closed = true; clearInterval(tick); if (offA) offA(); offA = null; const r = tally(c); if (c.v > 1 || (r.tot && r.pct >= 80)) return reveal(r); pub({ phase: 'hold', ik: c.ik, id: c.id, o: c.o });
@@ -145,7 +148,7 @@ function host() {
     } $('rev').onclick = () => reveal(r); fit();
   }
   function reveal(r) {
-    const g = B.g, c = g.cur, q = BY[c.id], b = BOSS[g.boss], dmg = Math.min(g.hp, r.pct); g.hp -= dmg; g.log.push({ id: c.id, ch: q.ch, pct: r.pct, first: c.first, tot: r.tot, mw: r.mw < 0 ? -1 : c.o[r.mw] }); g.i++; g.cur = null; const done = g.hp <= 0 || g.i >= g.ids.length; g.over = done ? 1 : 0; keep();
+    const g = B.g, c = g.cur, q = ask4(c.id), b = BOSS[g.boss], dmg = Math.min(g.hp, r.pct); g.hp -= dmg; g.log.push({ id: c.id, ch: q.ch, pct: r.pct, first: c.first, tot: r.tot, mw: r.mw < 0 ? -1 : c.o[r.mw] }); g.i++; g.cur = null; const done = g.hp <= 0 || g.i >= g.ids.length; g.over = done ? 1 : 0; keep();
     pub({ phase: 'rev', ik: c.ik, id: c.id, o: c.o, r: { a: r.a, pct: r.pct, n: r.tot, dmg }, hp: g.hp, max: g.max });
     const card = $('card'); card.classList.add('shown'); card.querySelector('.opts17').innerHTML = choices(c, r);
     const w = r.mw >= 0 ? q.w[c.o[r.mw]] : ''; const d = document.createElement('div'); d.className = 'why17'; d.innerHTML = `<p><b>${LET[r.a]} is right: ${r.pct}% of the class${c.first != null ? `, up from ${c.first}%`.replace('up from', r.pct > c.first ? 'up from' : r.pct < c.first ? 'down from' : 'same as') : ''}.</b> ${q.e}</p>${w ? `<p><b>Most picked wrong answer, ${LET[r.mw]}:</b> ${w}</p>` : ''}`; card.insertBefore(d, card.querySelector('.foot17'));
@@ -164,20 +167,20 @@ function host() {
     const u = location.href.split(/[?#]/)[0].replace(/class\/?(index\.html)?$/, '') + (weak.length ? '?ch=' + weak.map(x => x[0]).join(',') : '');
     $('ui').innerHTML = `<div class="wide end17"><section class="panelx"><p class="kick">${b.n}</p><h1>${won ? 'The class wins!' : 'It got away!'}</h1><p class="speech">“${won ? b.out : b.win}”</p><p class="lead">${won ? '' : `It had ${g.hp} of ${g.max} strength left. `}The class averaged <b>${avg}%</b> right.</p>
       ${weak.length ? `<h2>Worth another look</h2><ul class="weak">${weak.map(x => `<li><b>Ch ${x[0]}: ${esc(W.CH[x[0]])}</b> ${x[1]}%</li>`).join('')}</ul><div class="joinrow sm"><div id="qr2" role="img" aria-label="QR code for practice"></div><p>Scan to practice ${weak.length > 1 ? 'these chapters' : 'this chapter'} in a dungeon of your own.</p></div>` : ''}
-      ${g.log.length ? `<details><summary>Every question (for the teacher)</summary><ol class="log17">${g.log.map(x => { const q = BY[x.id]; return `<li><b>${x.pct}% right</b>${x.first != null ? ` (first vote ${x.first}%)` : ''} · Ch ${x.ch}<div>${q.p}</div><p>Answer: <b>${q.c[q.a]}</b>${x.mw >= 0 ? `<br>Most picked wrong answer: ${q.c[x.mw]}. ${q.w[x.mw]}` : ''}</p></li>`; }).join('')}</ol></details>` : ''}
+      ${g.log.length ? `<details><summary>Every question (for the teacher)</summary><ol class="log17">${g.log.map(x => { const q = ask4(x.id); return `<li><b>${x.pct}% right</b>${x.first != null ? ` (first vote ${x.first}%)` : ''} · Ch ${x.ch}<div>${q.p}</div><p>Answer: <b>${q.c[q.a]}</b>${x.mw >= 0 ? `<br>Most picked wrong answer: ${q.c[x.mw]}. ${q.w[x.mw]}` : ''}</p></li>`; }).join('')}</ol></details>` : ''}
       <button type="button" class="dd-btn bigb" id="again">Fight another boss, same phones →</button><button type="button" class="dd-btn-quiet bigb" id="close">Close the room</button></section></div>`;
     if (weak.length) qr('qr2', u); $('again').onclick = () => { pub({ phase: 'lobby', src: 'beakersbeasts', boss: S.boss }); setup(); }; $('close').onclick = close; say(won ? 'The class wins' : 'The boss got away');
   }
   /* a clicker or the arrow key presses the filled button */
   addEventListener('keydown', e => { if (e.repeat || e.target.closest('button,summary,input') && e.key === 'Enter') return; if (e.key === 'PageDown' || e.key === 'ArrowRight' || e.key === 'Enter') { const b = root.querySelector('.bossbar ~ * .dd-btn, .intro .dd-btn'); if (b && !b.disabled) { e.preventDefault(); b.click(); } } });
-  window.CBOSS = { get B() { return B; }, get players() { return players; }, S, BOSS }; setup();
+  window.CBOSS = { get B() { return B; }, get players() { return players; }, S, BOSS, draw, ask4 }; setup();
 }
 
 /* =============== the phone =============== */
 function phone() {
   const code0 = (P.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), PK = 'itsdrdan-bb-join' + (LOCAL ? P.get('pid') || '' : ''); const saved = ls(PK) || {};
-  let net = null, code = '', p = null, me = null, seen = false, last = '', offs = [], tick = 0, online = true; const mine = saved.mine || {}; let hero = PX.ok(saved.m) ? saved.m : PX.random(), edit = false;
-  const keep = () => ls(PK, { name: saved.name || '', code, mine, m: hero });
+  let net = null, code = '', p = null, me = null, seen = false, last = '', offs = [], tick = 0, online = true; const mine = saved.mine || {}; let edit = false; HR.load(LOCAL ? P.get('pid') || '' : '', saved.m);
+  const keep = () => ls(PK, { name: saved.name || '', code, mine });
   const shell = h => { if (h !== last) { last = h; root.innerHTML = `<main class="ph">${online ? '' : '<p class="off">📡 Reconnecting…</p>'}${h}</main>`; wire(); } };
   function start(c) { code = c; offs.forEach(f => f()); offs = []; p = me = null; seen = false; if (saved.code !== c) Object.keys(mine).forEach(k => delete mine[k]); saved.code = c; try { P.set('c', c); history.replaceState(null, '', '?' + P); } catch (e) {} /* a reload comes back to this room */ shell('<h1>Class Boss</h1><p>Connecting…</p>');
     openNet().then(n => { net = n; load(LINK + 'namefilter.js').catch(() => {}); offs.push(net.on(`games/${code}/pub`, v => { p = v; seen = true; draw(); }), net.on(`games/${code}/players/${net.uid}`, v => { me = v; draw(); }));
@@ -188,28 +191,19 @@ function phone() {
     if (!p || p.src && p.src !== 'beakersbeasts') return codeForm('No class boss with that code right now. Check the big screen.');
     if (ph === 'end') { const L = Object.values(mine), r = L.filter(x => x.ok === 1).length, t = L.filter(x => x.ok != null).length, ch = (Array.isArray(p.ch) ? p.ch : []).map(num).filter(c => W.CH[c]); return shell(`<h1>${p.closed ? 'The room is closed' : p.won ? '🏆 Your class won!' : 'It got away!'}</h1>${b && !p.closed ? `<p class="speech">“${p.won ? b.out : b.win}”</p>` : ''}${t ? `<p class="big">You got <b>${r} of ${t}</b> right.</p>` : ''}<a class="dd-btn bigb" href="../${ch.length ? '?ch=' + ch.join(',') : ''}">${ch.length ? `Practice Ch ${ch.join(', ')} on your own →` : 'Play on your own →'}</a><p class="note">Only you can see your score.</p>`); }
     if (ph !== 'lobby') edit = false; if (!me || !me.name || edit) return shell(`<h1>Class Boss</h1><p>Room <b>${esc(code)}</b></p><label for="nm">Pick a nickname</label><input id="nm" maxlength="16" autocomplete="off" value="${esc(saved.name || '')}" placeholder="Nickname"><p class="err" id="err" role="alert"></p><div id="hero" class="pickx"></div><button type="button" class="dd-btn bigb" id="join">Join the fight →</button><p class="note">Use a nickname, not your full name. It shows on the big screen. Nothing here is graded.</p>`);
-    const q = BY[p.id], o = okOrder(p.o) ? p.o : null, has = q && o;
+    const q = ask4(p.id), o = okOrder(p.o) ? p.o : null, has = q && o;
     if (ph === 'q') { const a = mine[p.ik] ? mine[p.ik].a : null; return shell(`<p class="kick">${num(p.v) > 1 ? '🗣️ Second vote' : 'Your move'}<span id="tm"></span></p><div class="stem">${has ? q.p : 'Read the question on the big screen.'}</div><div class="opts17">${[0, 1, 2, 3].map(k => `<button type="button" class="opt${a === k ? ' sel' : ''}" data-k="${k}" aria-pressed="${a === k}"><i>${LET[k]}</i><span>${has ? q.c[o[k]] : ''}</span></button>`).join('')}</div><p class="note" id="st" aria-live="polite">${a == null ? 'Tap your answer.' : `You picked <b>${LET[a]}</b>. You can change it until the vote closes.`}</p>`); }
     if (ph === 'hold') return shell('<h1>The vote is closed</h1><p class="big">Look at the big screen.</p>');
     if (ph === 'talk') return shell('<h1>🗣️ Talk it over</h1><p class="big">Explain your answer to a neighbor. Then everyone votes again.</p>');
-    if (ph === 'rev' && p.r) { const k = num(p.r.a), m = mine[p.ik]; if (m) { m.ok = m.a === k ? 1 : 0; keep(); } const a = m ? m.a : null; return shell(`<h1 class="${a === k ? 'yes' : ''}">${a == null ? 'No answer this time' : a === k ? '💥 Direct hit!' : 'Not this time'}</h1>${a === k && PX.ok(me.m) ? `<p class="mehero">${PX.img(me.m)}<b>${PX.cls(me.m).hit}</b></p>` : ''}${has ? `<div class="stem sm">${q.p}</div><p class="ans">Answer: <b>${LET[k]}</b> ${q.c[o[k]]}</p>${a != null && a !== k ? `<p class="miss"><b>You picked ${LET[a]}:</b> ${q.w[o[a]]}</p>` : ''}<p>${q.e}</p>` : ''}<p class="note">${num(p.r.pct)}% of the class got it, for ${num(p.r.dmg)} damage. The boss has ${num(p.hp)} of ${num(p.max)} strength left.</p>`); }
-    shell(`<h1>${ph === 'intro' && b ? `${b.n} is here!` : 'You’re in!'}</h1><p class="big">Watch the big screen.</p>${PX.ok(me.m) ? `<p class="mehero big">${PX.img(me.m, '', 1)}<span><b>${esc(me.name)}</b><br>${PX.cls(me.m).n}</span></p>` : `<p class="note">You joined as <b>${esc(me.name)}</b>.</p>`}${ph === 'lobby' ? '<button type="button" class="dd-btn-quiet bigb" id="chg">Change my hero</button>' : ''}`);
+    if (ph === 'rev' && p.r) { const k = num(p.r.a), m = mine[p.ik]; if (m) { m.ok = m.a === k ? 1 : 0; keep(); } const a = m ? m.a : null; return shell(`<h1 class="${a === k ? 'yes' : ''}">${a == null ? 'No answer this time' : a === k ? '💥 Direct hit!' : 'Not this time'}</h1>${a === k && PX.ok(me.m) ? `<p class="mehero">${PX.img(me.m, '', 1, HR.clean(me.tv))}<b>${PX.cls(me.m).hit}</b></p>` : ''}${has ? `<div class="stem sm">${q.p}</div><p class="ans">Answer: <b>${LET[k]}</b> ${q.c[o[k]]}</p>${a != null && a !== k ? `<p class="miss"><b>You picked ${LET[a]}:</b> ${q.w[o[a]]}</p>` : ''}<p>${q.e}</p>` : ''}<p class="note">${num(p.r.pct)}% of the class got it, for ${num(p.r.dmg)} damage. The boss has ${num(p.hp)} of ${num(p.max)} strength left.</p>`); }
+    shell(`<h1>${ph === 'intro' && b ? `${b.n} is here!` : 'You’re in!'}</h1><p class="big">Watch the big screen.</p>${PX.ok(me.m) ? `<p class="mehero big">${PX.img(me.m, '', 1, HR.clean(me.tv))}<span><b>${esc(me.name)}</b><br>${PX.cls(me.m).n}</span></p>` : `<p class="note">You joined as <b>${esc(me.name)}</b>.</p>`}${ph === 'lobby' ? '<button type="button" class="dd-btn-quiet bigb" id="chg">Change my hero</button>' : ''}`);
   }
   function codeForm(msg) { shell(`<h1>Class Boss</h1><p>${msg || 'Type the room code from the big screen.'}</p><label for="cd">Room code</label><input id="cd" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><p class="err" id="err" role="alert"></p><button type="button" class="dd-btn bigb" id="goC">Next →</button>`); }
-  /* pick a class, a look and colors. One number holds it all, and it starts on a surprise */
-  function picker(focus) {
-    const e = $('hero'); if (!e) return; const [c, l, t] = PX.parts(hero), on = x => `aria-pressed="${x}"`;
-    e.innerHTML = `<div class="hrow">${PX.img(hero, 'xl', 1)}<div><b class="hn">${PX.CLASSES[c].n}</b><button type="button" class="dd-btn-quiet" id="dice">🎲 Surprise me</button></div></div>
-      <p class="lab">Pick your class</p><div class="hcls" role="group" aria-label="Class">${PX.CLASSES.map((x, i) => `<button type="button" data-h="${PX.make(i, l, t)}" id="hc${i}" ${on(i === c)}>${PX.img(PX.make(i, l, t), '', 1)}<span>${x.n}</span></button>`).join('')}</div>
-      <p class="lab">Pick your look</p><div class="hlook" role="group" aria-label="Hair length">${PX.LOOKS.map((x, i) => `<button type="button" data-h="${PX.make(c, i, t)}" id="hl${i}" ${on(i === l)}>${PX.img(PX.make(c, i, t), '', 1)}<span>${x}</span></button>`).join('')}</div>
-      <div class="htone" role="group" aria-label="Skin and hair color">${PX.TONES.map((x, i) => `<button type="button" data-h="${PX.make(c, l, i)}" id="ht${i}" aria-label="Colors ${i + 1} of ${PX.TONES.length}" ${on(i === t)}><i style="background:linear-gradient(135deg,${x[1]} 50%,${x[0]} 50%)"></i></button>`).join('')}</div>`;
-    e.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { hero = +b.dataset.h; picker(b.id); }); $('dice').onclick = () => { let m = hero; while (Math.floor(m / 12) === c) m = PX.random(); hero = m; picker('dice'); }; if (focus && $(focus)) $(focus).focus({ preventScroll: true });
-  }
   function wire() {
-    picker(); if ($('chg')) $('chg').onclick = () => { edit = true; draw(); };
+    if ($('hero')) HR.picker($('hero')); if ($('chg')) $('chg').onclick = () => { edit = true; draw(); };
     const enter = (i, b) => $(i) && $(i).addEventListener('keydown', e => { if (e.key === 'Enter') $(b).click(); }); enter('cd', 'goC'); if ($('nm')) $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('nm').blur(); });   /* return closes the keyboard, so the heroes show */ if ($('retry')) $('retry').onclick = () => start(code);
     if ($('goC')) $('goC').onclick = () => { const c = $('cd').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) $('err').textContent = 'The code has 5 letters and numbers.'; else { last = ''; start(c); } };
-    if ($('join')) $('join').onclick = () => { const n = $('nm').value.trim().slice(0, 16); if (n.length < 2) return void ($('err').textContent = 'Use at least 2 letters.', $('nm').focus()); if (badName(n)) return void ($('err').textContent = 'Please pick a different nickname.', $('nm').focus()); saved.name = n; keep(); const at = `games/${code}/players/${net.uid}`; $('join').disabled = true; net.set(at, { name: n, team: -1, m: hero, t: CGNET.TS, on: true }).then(() => { edit = false; draw(); return net.presence(at + '/on'); }).catch(() => { if ($('join')) { $('join').disabled = false; $('err').textContent = 'Could not join. Check the code and try again.'; } }); };
+    if ($('join')) $('join').onclick = () => { const n = $('nm').value.trim().slice(0, 16); if (n.length < 2) return void ($('err').textContent = 'Use at least 2 letters.', $('nm').focus()); if (badName(n)) return void ($('err').textContent = 'Please pick a different nickname.', $('nm').focus()); saved.name = n; keep(); const at = `games/${code}/players/${net.uid}`; $('join').disabled = true; net.set(at, { name: n, team: -1, m: HR.H.m, tv: HR.H.g, t: CGNET.TS, on: true }).then(() => { edit = false; draw(); return net.presence(at + '/on'); }).catch(() => { if ($('join')) { $('join').disabled = false; $('err').textContent = 'Could not join. Check the code and try again.'; } }); };
     root.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = +b.dataset.k, ik = p.ik, old = mine[ik]; mine[ik] = { a: k }; keep(); draw(); net.set(`games/${code}/ans/${ik}/${net.uid}`, { a: k, t: CGNET.TS }).catch(() => { if (p && p.ik === ik && p.phase === 'q') { if (old) mine[ik] = old; else delete mine[ik]; keep(); draw(); if ($('st')) $('st').textContent = 'That tap did not go through. Tap again.'; } }); });
     clearInterval(tick); const tm = () => { if ($('tm') && p && p.end && net) $('tm').textContent = ` · ⏱ ${Math.max(0, Math.ceil((+p.end - net.now()) / 1000))} s`; }; if ($('tm')) { tm(); tick = setInterval(tm, 500); }
   }

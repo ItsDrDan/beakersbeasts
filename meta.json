@@ -23,7 +23,7 @@
   "acids and bases",
   "nuclear"
  ],
- "version": "1.8",
+ "version": "1.9",
  "status": "live",
  "provides": [
   {
@@ -40,6 +40,16 @@
    "what": "Class Boss: a projector boss fight for a whole class on phones (join code + QR), damage = percent right, hidden split result with Talk then vote again (peer instruction), reteach list and practice QR at the end. Each student picks one of 96 pixel heroes (assets/pixels.js, window.BBPX, drawn in code, stored as one number). Phones get only question ids, so a room can never send them text or code. Reuses finalexam/assets/cgnet.js and its Firebase rules",
    "where": "beakersbeasts/assets/classboss.js, class/, join/, tools/check-class.js",
    "use": "Swap BANK (questions by id with p, c, a, w, e) and the BOSS list; ?net=local tests it in one browser"
+  },
+  {
+   "what": "Four-choice versions of the generated CHEM 3A questions for clicker or phone play: every wrong choice is a named student mistake with its reason, and the question rebuilds from a short id (g:maker:chapter:number:seed) on any device",
+   "where": "beakersbeasts/assets/classq.js (window.BBCQ: make(id), draw(ch, {calc, not}), makers(ch)); needs chem.js",
+   "use": "BBCQ.draw(11, {calc: true}) gives an id, BBCQ.make(id) gives {p, c, a, w, e, calc}; the right answer is c[0], so shuffle before showing"
+  },
+  {
+   "what": "Earned cosmetic gear for the pixel heroes, a hero picker, a home card and a 4-character code that carries a hero to another device (no accounts, no names)",
+   "where": "beakersbeasts/assets/hero.js (window.BBHERO) with pixels.js",
+   "use": "Change GEAR (name, how to earn it, got(save)) and the save key"
   },
   {
    "what": "Spaced review by collectible: anything a student has beaten returns after 2, 5, 14, then 30 days for three questions, gains a rank on 2 of 3 first tries, returns tomorrow otherwise; staggers old saves three a day",
