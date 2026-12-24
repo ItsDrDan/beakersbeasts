@@ -12,7 +12,7 @@ const bank = Object.values(JSON.parse(fs.readFileSync(path.join(GH, 'questionban
 const { usable, pack } = C;
 const mc = {}; let n = 0;
 for (let ch = 1; ch <= 14; ch++) {
-  const ok = bank.filter(q => usable(q) && q.chapters.includes('3A-' + ch)), by = [1, 2, 3].map(d => ok.filter(q => q.difficulty === d)), take = [];
+  const ok = bank.filter(q => usable(q) && C.chOf(q) === ch), by = [1, 2, 3].map(d => ok.filter(q => q.difficulty === d)), take = [];
   while (take.length < 22 && by.some(l => l.length)) for (const l of by) if (l.length && take.length < 22) take.push(l.shift());
   mc[ch] = take.map(pack); n += take.length;
 }
