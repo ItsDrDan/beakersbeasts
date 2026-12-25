@@ -23,7 +23,7 @@
   "acids and bases",
   "nuclear"
  ],
- "version": "1.9",
+ "version": "2.0",
  "status": "live",
  "provides": [
   {
@@ -37,7 +37,7 @@
    "use": "Copy ENG, ask(), buttons(), miss(), finish() and the matching CSS"
   },
   {
-   "what": "Class Boss: a projector boss fight for a whole class on phones (join code + QR), damage = percent right, hidden split result with Talk then vote again (peer instruction), reteach list and practice QR at the end. Each student picks one of 96 pixel heroes (assets/pixels.js, window.BBPX, drawn in code, stored as one number). Phones get only question ids, so a room can never send them text or code. Reuses finalexam/assets/cgnet.js and its Firebase rules",
+   "what": "Class Boss: a projector boss fight for a whole class on phones (join code + QR), damage = percent right + a class d20 (critical hits get likelier as more of the class is right), private hearts and saving throws on each phone, hidden split result with Talk then vote again (peer instruction), reteach list and practice QR at the end. Each student picks one of 96 pixel heroes (assets/pixels.js, window.BBPX, drawn in code, stored as one number). Phones get only question ids, so a room can never send them text or code. Reuses finalexam/assets/cgnet.js and its Firebase rules",
    "where": "beakersbeasts/assets/classboss.js, class/, join/, tools/check-class.js",
    "use": "Swap BANK (questions by id with p, c, a, w, e) and the BOSS list; ?net=local tests it in one browser"
   },

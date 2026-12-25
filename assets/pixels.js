@@ -38,6 +38,8 @@ function draw(m, G) {
   return o.toDataURL();
 }
 const ok = m => Number.isInteger(m) && m >= 0 && m < COUNT, url = (m, g) => cache[m + ':' + (g || 0)] || (cache[m + ':' + (g || 0)] = draw(m, g || 0));
-return { CLASSES, LOOKS, TONES, COUNT, ok, url, cls: m => CLASSES[Math.floor(m / 12)], parts: m => [Math.floor(m / 12), Math.floor(m / 6) % 2, m % 6], make: (c, l, t) => c * 12 + l * 6 + t, random: () => Math.floor(Math.random() * COUNT),
+const DIE = { 4: 'M50 8 94 86H6Z', 6: 'M14 14H86V86H14Z', 8: 'M50 4 92 50 50 96 8 50Z', 10: 'M50 4 95 42 50 96 5 42Z', 20: 'M50 3 92 26V74L50 97 8 74V26Z' }, FAC = { 4: 'M50 8 50 86', 6: 'M14 14 22 22M86 14 78 22M14 86 22 78M86 86 78 78', 8: 'M8 50H92', 10: 'M5 42 50 66 95 42M50 66V96', 20: 'M50 3 24 64H76ZM24 64 8 26M76 64 92 26M24 64 50 97 76 64' };
+const dieSVG = (n, v) => `<svg class="die roll" viewBox="0 0 100 100" role="img" aria-label="d${n} shows ${v}"><path d="${DIE[n]}" fill="#b5622c" stroke="#2a2038" stroke-width="5" stroke-linejoin="round"/><path d="${FAC[n]}" fill="none" stroke="#ffd257" stroke-width="2.5" opacity=".75"/><text x="50" y="${n === 4 ? 72 : n === 10 ? 52 : 61}" text-anchor="middle" font-size="${n === 4 ? 30 : 32}" font-weight="800" fill="#fff" stroke="#2a2038" stroke-width="5" paint-order="stroke" font-family="Fredoka,system-ui">${v}</text></svg>`;   /* the dice, shared by the solo game and the Class Boss */
+return { die: dieSVG, CLASSES, LOOKS, TONES, COUNT, ok, url, cls: m => CLASSES[Math.floor(m / 12)], parts: m => [Math.floor(m / 12), Math.floor(m / 6) % 2, m % 6], make: (c, l, t) => c * 12 + l * 6 + t, random: () => Math.floor(Math.random() * COUNT),
   img: (m, cl, quiet, g) => ok(m) ? `<img class="px ${cl || ''}" src="${url(m, g)}" alt="${quiet ? '' : CLASSES[Math.floor(m / 12)].n}" width="18" height="20">` : '' };
 })();
