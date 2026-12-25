@@ -41,7 +41,7 @@ function host() {
   root.innerHTML = '<div id="sky"><div id="mon"></div><div id="dim"></div></div><div id="army" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div><div id="ui"></div><div id="live" class="vh" aria-live="polite"></div>';
   const say = t => { $('live').textContent = String(t).replace(/<[^>]+>/g, ' '); };
   const pub = p => { if (net && B) net.set(`games/${B.code}/pub`, Object.assign(B.g ? { hl: B.g.hl || [], sh: B.g.sh || [] } : {}, p)).catch(() => note('📡 The class link dropped. It reconnects by itself.')); };
-  const keep = () => { if (B) ls(LS + '-live', { code: B.code, uid: net.uid, t: Date.now(), g: B.g || null }); };
+  const keep = () => { if (B && !B.demo) ls(LS + '-live', { code: B.code, uid: net.uid, t: Date.now(), g: B.g || null }); };
   const here = () => Object.values(players).filter(p => p && p.name && p.on !== false).length;
   const joinURL = c => location.href.split(/[?#]/)[0].replace(/class\/?(index\.html)?$/, 'join/') + '?c=' + c + (LOCAL ? '&net=local' : '');
   function note(t) { let e = $('note'); if (!e) { e = document.createElement('div'); e.id = 'note'; document.body.appendChild(e); } e.textContent = t; e.className = 'on'; clearTimeout(note.t); note.t = setTimeout(() => { e.className = ''; }, 4500); }
@@ -66,7 +66,7 @@ function host() {
 
   /* ---------- rematches: what this class missed, kept on this computer as class totals only ---------- */
   const missKey = () => LS + '-miss' + S.cls, misses = () => { const l = ls(missKey()); return Array.isArray(l) ? l : []; }, skill = id => /^g:/.test(id) ? id.split(':').slice(0, 4).join(':') : id;
-  const remember = (id, ch, r) => { if (r.tot) ls(missKey(), misses().filter(x => skill(x.id) !== skill(id)).concat(r.pct < 60 ? { id, ch, pct: r.pct, t: Date.now() } : []).slice(-30)); };
+  const remember = (id, ch, r) => { if (r.tot && !B.demo) ls(missKey(), misses().filter(x => skill(x.id) !== skill(id)).concat(r.pct < 60 ? { id, ch, pct: r.pct, t: Date.now() } : []).slice(-30)); };
   /* a made-up question returns with new numbers. A bank question waits half a day, so nobody just remembers the letter */
   const ready = () => misses().filter(x => { const q = x && ask4(x.id); return q && S.ch.includes(q.ch) && (S.calc || !q.calc) && (/^g:/.test(x.id) || Date.now() - x.t > 432e5); });
   const again = id => { if (!/^g:/.test(id)) return id; for (let i = 0; i < 40; i++) { const n = skill(id) + ':' + Math.floor(Math.random() * 1e6), q = CQ.make(n); if (n !== id && q && CQ.text(q.p).length < 360) return n; } return null; };
@@ -86,6 +86,23 @@ function host() {
     $('print').onclick = () => { const s = sumParts(L); let e = $('sum'); if (!e) { e = document.createElement('div'); e.id = 'sum'; document.body.appendChild(e); } e.innerHTML = `<h1>${esc(s.head)}</h1><p>${s.line}</p>${s.weak.length ? `<h2>Worth another look</h2><ul>${s.weak.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<h2>Every question</h2><ol>${s.qs.map(q => `<li><b>${q.h}</b><div>${q.p}</div><p>Answer: <b>${q.a}</b>${q.m ? `<br>Most picked wrong answer: ${q.m}` : ''}</p></li>`).join('')}</ol>`; print(); };
   }
 
+  /* ---------- the practice run: pretend students, all inside this page. No internet, no phones, nothing saved ---------- */
+  const NAMES = 'Argon Beryl Boron Cobalt Neon Xenon Krypton Radon Zinc Copper Nickel Quartz Opal Jade Topaz Onyx Garnet Flint Pyrite Mica Basalt Ember Comet Nova Quark Photon Proton Ion Atom Mole Meniscus Beaker Pipette Buret Crucible Litmus Isotope Lattice Dipole Orbital Kelvin Joule Pascal Titrant Solute Anode Cathode Catalyst Enzyme Polymer Resin Alloy Bronze Pewter Cinder Spark Frost Vapor Mist Geyser'.split(' ');
+  function demoNet(n) {
+    const T = {}, subs = new Set(), timers = new Set(), ks = p => p.split('/'), get = p => ks(p).reduce((o, k) => o == null ? o : o[k], T), copy = v => v === undefined ? null : JSON.parse(JSON.stringify(v)), later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); f(); }, ms); timers.add(t); };
+    const tell = p => subs.forEach(s => { if (!s.due && (p === s.p || p.startsWith(s.p + '/') || s.p.startsWith(p + '/'))) { s.due = 1; setTimeout(() => { s.due = 0; if (subs.has(s)) s.cb(copy(get(s.p))); }, 0); } });
+    const put = (p, v) => { const k = ks(p), last = k.pop(), o = k.reduce((o, x) => o[x] = o[x] || {}, T); if (v == null) delete o[last]; else o[last] = copy(v); tell(p); };
+    const bots = NAMES.slice(0, n).map((name, i) => ({ u: 'bot' + i, name, m: PX.random(), tv: Math.random() < .3 ? 1 << Math.floor(Math.random() * 8) : 0, s: .4 + Math.random() * .5 }));
+    const react = (at, x) => { if (x.phase !== 'q') return; const q = x.pw ? null : ask4(x.id), hard = q ? (parseInt(x.id.replace(/\D/g, '').slice(-3) || 5, 10) % 40) / 100 - .25 : 0;
+      bots.forEach(b => later(() => { const now = get(at + '/pub'); if (!now || now.phase !== 'q' || now.ik !== x.ik || !get(at + '/players/' + b.u)) return; let a;
+        if (x.pw) { const mine = POW.findIndex(w => w.cl.includes(Math.floor(b.m / 12))); a = Math.random() < .6 ? mine : Math.floor(Math.random() * 4); }
+        else { const right = x.o.indexOf(q.a), p = Math.min(.97, Math.max(.1, b.s - hard)), P2 = x.v > 1 ? p + (1 - p) * .55 : p, bad = [0, 1, 2, 3].filter(k => k !== right && k !== x.x); a = Math.random() < P2 ? right : Math.random() < .55 ? bad[0] : bad[Math.floor(Math.random() * bad.length)]; }
+        put(`${at}/ans/${x.ik}/${b.u}`, { a, t: Date.now() }); }, FAST ? 5 + Math.random() * 150 : (x.pw ? 1000 : 2000) + Math.random() * (x.pw ? 5000 : 11000))); };
+    return { uid: 'practice', now: () => Date.now(), stop() { timers.forEach(clearTimeout); }, remove(p) { put(p, null); return Promise.resolve(); }, on(p, cb) { const s = { p, cb }; subs.add(s); setTimeout(() => { if (subs.has(s)) cb(copy(get(p))); }, 0); return () => subs.delete(s); },
+      set(p, v) { put(p, v); if (/\/pub$/.test(p)) react(p.slice(0, -4), copy(v)); return Promise.resolve(); }, fill(at) { bots.forEach((b, i) => later(() => put(`${at}/players/${b.u}`, { name: b.name, team: -1, m: b.m, tv: b.tv, t: Date.now(), on: true }), FAST ? 5 : 250 + i * 140)); } };
+  }
+  function practice() { net = demoNet(Math.max(2, Math.min(60, +P.get('bots') || 25))); B = { code: 'PRACTICE', round: 0, demo: 1 }; net.set('games/PRACTICE/pub', { phase: 'lobby' }); watch(); lobby(); net.fill('games/PRACTICE'); }
+
   /* ---------- setup ---------- */
   function setup() {
     clearInterval(tick); scene(S.boss, 'far'); const old = !B && ls(LS + '-live'), last = ls(LS + '-last'), hasLast = last && Array.isArray(last.log) && last.log.length && last.log.every(x => ask4(x.id)), rm = ready().length;
@@ -100,7 +117,7 @@ function host() {
       <div><h2>Calculations</h2><div class="chips" role="group" aria-label="Calculations">${[[1, 'Yes'], [0, 'No']].map(n => `<button type="button" data-calc="${n[0]}" aria-pressed="${n[0] === S.calc}">${n[1]}</button>`).join('')}</div></div>
       <div><h2>Which class</h2><div class="chips" role="group" aria-label="Which class">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-cls="${n}" aria-pressed="${n === S.cls}">${n}</button>`).join('')}</div></div></div>
       <p class="note" id="rmNote">🔁 ${rm ? `${rm} missed ${rm === 1 ? 'skill is' : 'skills are'} ready for a rematch with class ${S.cls}. ` : `Skills that class ${S.cls} misses come back in a later battle. `}Give each of your classes its own number.${misses().length ? ' <button type="button" id="forget">Forget them</button>' : ''}</p>
-      <button type="button" class="dd-btn bigb" id="open">${B ? 'Same phones: start the battle →' : 'Open the room →'}</button>${B ? '<button type="button" class="dd-btn-quiet bigb" id="close">Close the room</button>' : ''}
+      <button type="button" class="dd-btn bigb" id="open">${B ? 'Same phones: start the battle →' : 'Open the room →'}</button>${B ? '<button type="button" class="dd-btn-quiet bigb" id="close">Close the room</button>' : '<div class="try17"><button type="button" class="dd-btn-quiet" id="try">🎭 Practice run, no phones</button><a class="dd-btn-quiet" href="guide.html" target="_blank" rel="noopener">📄 One-page guide</a></div>'}
       <p class="note">The boss has enough strength that the class wins by getting about ${NEED}% right overall. The d20 adds 1 to 20 damage, and the more of the class that is right, the better the chance of a class critical hit. Two questions in a row at 70% or better earn a class power, which the students vote on. Three misses give a student a saving throw, which only that student sees.${S.calc && S.sec ? ' Calculation questions get 30 more seconds.' : ''} Nothing is graded. This computer keeps only class totals, never names.</p></section></div>`;
     const redo = () => { ls(LS + '-set', S); const y = $('ui').scrollTop; setup(); $('ui').scrollTop = y; };
     root.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => { S.boss = +b.dataset.boss; S.ch = BOSS[S.boss].ch.slice(); redo(); });
@@ -108,7 +125,7 @@ function host() {
     root.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.n = +b.dataset.n; redo(); }); root.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { S.sec = +b.dataset.sec; redo(); }); root.querySelectorAll('[data-calc]').forEach(b => b.onclick = () => { S.calc = +b.dataset.calc; redo(); }); root.querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { S.cls = +b.dataset.cls; redo(); });
     if ($('forget')) $('forget').onclick = () => { const f = $('forget'); if (f.dataset.arm) { ls(missKey(), null); redo(); } else { f.dataset.arm = 1; f.textContent = `Forget class ${S.cls}’s list?`; } }; if (hasLast) sumWire(last);
     $('chNote').textContent = S.ch.length ? S.ch.length === 14 ? 'All 14 chapters' : S.ch.map(c => W.CH[c]).join(' · ') : 'Pick at least one chapter.'; $('open').disabled = !S.ch.length;
-    $('open').onclick = () => B ? begin() : open(); if ($('close')) $('close').onclick = close; if ($('resume')) $('resume').onclick = () => resume(old);
+    $('open').onclick = () => B ? begin() : open(); if ($('close')) $('close').onclick = close; if ($('try')) $('try').onclick = practice; if ($('resume')) $('resume').onclick = () => resume(old);
   }
   async function connect() { try { net = net || await openNet(); load(LINK + 'namefilter.js').then(who, () => {}); return true; } catch (e) { note('📡 Could not reach the class link. Check the internet and try again.'); return false; } }
   function watch() { if (offP) offP(); offP = net.on(`games/${B.code}/players`, v => { players = v || {}; who(); }); }
@@ -119,29 +136,29 @@ function host() {
     busy = false; B = { code, round: 0 }; keep(); watch(); lobby();
   }
   async function resume(old) { if (!await connect()) return; if (old.uid !== net.uid) { ls(LS + '-live', null); note('That room has closed.'); return setup(); } B = { code: old.code, g: old.g, round: old.g.round }; watch(); between(); }
-  async function close() { pub({ phase: 'end', closed: 1 }); if (offP) offP(); offP = null; const c = B.code; B = null; players = {}; ls(LS + '-live', null); setup(); await new Promise(r => setTimeout(r, 1500)); net.remove('games/' + c).catch(() => {}); }   /* the nicknames go with it */
+  async function close() { pub({ phase: 'end', closed: 1 }); if (offP) offP(); offP = null; const c = B.code, was = net; if (B.demo) { net.stop(); net = null; } else ls(LS + '-live', null); B = null; players = {}; setup(); await new Promise(r => setTimeout(r, 1500)); was.remove('games/' + c).catch(() => {}); }   /* the nicknames go with it */
   function who() {
-    const n = here(), L = Object.entries(players).filter(([, p]) => p && p.name); if ($('count')) $('count').textContent = n; if ($('hereN')) $('hereN').textContent = n; army();
-    const e = $('names'); if (!e) return; e.innerHTML = L.length ? L.map(([u, p]) => `<button type="button" data-u="${esc(u)}" class="${p.on === false ? 'off' : ''}" title="Remove this player">${PX.img(p.m, '', 0, HR.clean(p.tv))}${badName(p.name) ? '🙈 Player' : esc(p.name)}</button>`).join('') : '<i>Waiting for the first adventurer…</i>';
+    const n = here(), L = Object.entries(players).filter(([, p]) => p && p.name).sort((a, b) => (+b[1].t || 0) - (+a[1].t || 0)); if ($('count')) $('count').textContent = n; if ($('hereN')) $('hereN').textContent = n; army();
+    const e = $('names'); if (!e) return; e.classList.toggle('many', L.length > 12);   /* newest first, so students see themselves arrive */ e.innerHTML = L.length ? L.map(([u, p]) => `<button type="button" data-u="${esc(u)}" class="${p.on === false ? 'off' : ''}" title="Remove this player">${PX.img(p.m, '', 0, HR.clean(p.tv))}${badName(p.name) ? '🙈 Player' : esc(p.name)}</button>`).join('') : '<i>Waiting for the first adventurer…</i>';
     e.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.dataset.t = b.innerHTML; b.textContent = 'Remove?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.innerHTML = b.dataset.t; } }, 3000); } else net.remove(`games/${B.code}/players/${b.dataset.u}`); });
     if ($('fight')) $('fight').disabled = !n;
   }
   function qr(id, url) { load(LINK + 'qrcode.js').then(() => { const e = $(id); if (!e) return; const q = qrcode(0, 'M'); q.addData(url); q.make(); e.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }).catch(() => {}); }
   function lobby() {
-    const u = joinURL(B.code), b = BOSS[S.boss]; scene(S.boss, 'far');
-    $('ui').innerHTML = `<div class="wide"><section class="panelx lobbyx"><p class="kick">${b.n} is waking up</p><h1>Join on your phone</h1><div class="joinrow"><div id="qr" role="img" aria-label="QR code to join"></div><div><p>Scan the code, or go to</p><p class="url">${esc(u.replace(/^https?:\/\//, '').split('?')[0])}</p><p>and type</p><p class="code">${B.code}</p></div></div>
-      <p class="cnt"><b id="count">0</b> in the room</p><div id="names" class="names"></div><button type="button" class="dd-btn bigb" id="fight" disabled>Wake the boss →</button><button type="button" class="dd-btn-quiet bigb" id="close">Close the room</button></section></div>`;
-    qr('qr', u); who(); $('fight').onclick = begin; $('close').onclick = close;
+    const u = joinURL(B.code), b = BOSS[S.boss], D = B.demo; scene(S.boss, 'far');
+    $('ui').innerHTML = `<div class="wide"><section class="panelx lobbyx"><p class="kick">${b.n} is waking up</p><h1>${D ? 'Practice run' : 'Join on your phone'}</h1>${D ? '<p class="lead">These are pretend students. They answer by themselves, about as well as a real class, and get better after they talk. In class, your QR code and room code show here. Nothing is saved.</p>' : `<div class="joinrow"><div id="qr" role="img" aria-label="QR code to join"></div><div><p>Scan the code, or go to</p><p class="url">${esc(u.replace(/^https?:\/\//, '').split('?')[0])}</p><p>and type</p><p class="code">${B.code}</p></div></div>`}
+      <p class="cnt"><b id="count">0</b> in the room</p><div id="names" class="names"></div><button type="button" class="dd-btn bigb" id="fight" disabled>Wake the boss →</button><button type="button" class="dd-btn-quiet bigb" id="close">${D ? 'Leave the practice run' : 'Close the room'}</button></section></div>`;
+    if (!D) qr('qr', u); who(); $('fight').onclick = begin; $('close').onclick = close;
   }
 
   /* ---------- the battle ---------- */
   function draw() {   /* spread over the chapters, and skip questions this computer used lately */
     const seen = new Set(ls(LS + '-seen') || []), sh = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), out = [], by = {}, not = [], re = {}, back = [];
-    for (const x of ready().sort((a, b) => a.t - b.t)) { if (back.length >= (S.n > 4 ? 2 : 1)) break; const id = again(x.id); if (id) { back.push(id); re[id] = x.pct; if (/^g:/.test(id)) not.push(id.split(':').slice(1, 4).join(':')); } }
+    for (const x of (B && B.demo ? [] : ready()).sort((a, b) => a.t - b.t)) { if (back.length >= (S.n > 4 ? 2 : 1)) break; const id = again(x.id); if (id) { back.push(id); re[id] = x.pct; if (/^g:/.test(id)) not.push(id.split(':').slice(1, 4).join(':')); } }
     S.ch.forEach(c => { const L = sh(BANK[c].filter(q => !(q.id in re) && (S.calc || !q.calc) && q.p.replace(/<[^>]+>/g, '').length < 360)); by[c] = L.filter(q => !seen.has(q.id)).concat(L.filter(q => seen.has(q.id))); });
     /* about half come from the bank and half are made up fresh; a battle never uses the same maker twice */
     for (let guard = 0; out.length < S.n - back.length && guard < 60; guard++) sh(S.ch).forEach(c => { if (out.length >= S.n - back.length) return; const id = Math.random() < .5 || !by[c].length ? CQ.draw(c, { calc: !!S.calc, not }) : null; if (id) { not.push(id.split(':').slice(1, 4).join(':')); out.push(id); } else if (by[c].length) out.push(by[c].shift().id); });
-    ls(LS + '-seen', [...seen, ...out.filter(x => BY[x])].slice(-120)); back.forEach((id, i) => out.splice(1 + 2 * i, 0, id)); draw.re = re; return out;   /* a rematch is never the opening question */
+    if (!B || !B.demo) ls(LS + '-seen', [...seen, ...out.filter(x => BY[x])].slice(-120)); back.forEach((id, i) => out.splice(1 + 2 * i, 0, id)); draw.re = re; return out;   /* a rematch is never the opening question */
   }
   async function begin() {
     if (busy) return; busy = true; B.round++; net.remove(`games/${B.code}/ans`).catch(() => {});
@@ -149,7 +166,7 @@ function host() {
     const b = BOSS[S.boss], n = here(); pub({ phase: 'intro', boss: S.boss }); $('ui').innerHTML = `<div class="intro"><p class="kick">${n} against one</p><h1>${b.n}</h1><p class="sub">${b.t}</p>${troops() ? `<p class="troops">Your side: ${troops()}</p>` : ''}<p class="speech">“${b.in}”</p><button type="button" class="dd-btn bigb" id="next">Fight →</button></div>`;
     scene(S.boss, 'rise'); say(`${b.n}. ${b.in}`); setTimeout(() => { noise('roar'); shake(true); }, FAST || RM ? 0 : 2600); busy = false; $('next').onclick = ask;
   }
-  const bar = () => { const g = B.g, b = BOSS[g.boss], p = Math.round(100 * g.hp / g.max); return `<header class="bossbar"><div class="bb1"><b>${b.n}</b><span>Question ${Math.min(g.i + 1, g.ids.length)} of ${g.ids.length}</span><span class="pw17" title="Two questions in a row at 70% or better earn a class power" role="img" aria-label="${g.earn ? 2 : g.st || 0} of 2 toward a class power">⚡ ${[0, 1].map(k => (g.earn ? 2 : g.st || 0) > k ? '●' : '○').join('')}</span><span>Room <b>${B.code}</b> · <b id="hereN">${here()}</b> here</span><span class="tools"><button type="button" id="mute" aria-label="Sound">${snd ? '🔊' : '🔇'}</button><button type="button" id="full" aria-label="Full screen">⛶</button><button type="button" id="quit" aria-label="End the battle">✕</button></span></div><div class="hp" role="img" aria-label="Boss strength ${g.hp} of ${g.max}"><i id="hpI" style="width:${p}%"></i><em id="hpT">${g.hp} / ${g.max}</em></div></header>`; };
+  const bar = () => { const g = B.g, b = BOSS[g.boss], p = Math.round(100 * g.hp / g.max); return `<header class="bossbar"><div class="bb1"><b>${b.n}</b><span>Question ${Math.min(g.i + 1, g.ids.length)} of ${g.ids.length}</span><span class="pw17" title="Two questions in a row at 70% or better earn a class power" role="img" aria-label="${g.earn ? 2 : g.st || 0} of 2 toward a class power">⚡ ${[0, 1].map(k => (g.earn ? 2 : g.st || 0) > k ? '●' : '○').join('')}</span><span>${B.demo ? '🎭 Practice run' : `Room <b>${B.code}</b>`} · <b id="hereN">${here()}</b> here</span><span class="tools"><button type="button" id="mute" aria-label="Sound">${snd ? '🔊' : '🔇'}</button><button type="button" id="full" aria-label="Full screen">⛶</button><button type="button" id="quit" aria-label="End the battle">✕</button></span></div><div class="hp" role="img" aria-label="Boss strength ${g.hp} of ${g.max}"><i id="hpI" style="width:${p}%"></i><em id="hpT">${g.hp} / ${g.max}</em></div></header>`; };
   function tools() {
     $('mute').onclick = () => { snd = !snd; $('mute').textContent = snd ? '🔊' : '🔇'; };
     $('full').onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => note('Press F11 (Windows) or Control + Command + F (Mac) for full screen.')); };
@@ -213,7 +230,7 @@ function host() {
   const TL = l => { const k = {}; l.forEach(x => { (k[x.ch] = k[x.ch] || []).push(x.pct); }); return Object.keys(k).map(c => [+c, Math.round(k[c].reduce((a, b) => a + b, 0) / k[c].length)]).filter(x => x[1] < 70).sort((a, b) => a[1] - b[1]).slice(0, 3); };
   function finish() { B.g.over = 1; if (offA) offA(); offA = null; clearInterval(tick); if (B.g.cur) B.g.cur.closed = true; if (B.pv) B.pv.closed = true; over(); }
   function over() {
-    const g = B.g, b = BOSS[g.boss], won = g.hp <= 0, weak = TL(g.log), avg = g.log.length ? Math.round(g.log.reduce((a, x) => a + x.pct, 0) / g.log.length) : 0; g.over = 1; keep(); const sumL = { t: Date.now(), boss: g.boss, cls: g.cls || 1, hp: g.hp, max: g.max, log: g.log }; if (g.log.length) ls(LS + '-last', sumL); $('fx').innerHTML = ''; pub({ phase: 'end', won: won ? 1 : 0, boss: g.boss, ch: weak.map(x => x[0]) }); scene(g.boss, won ? 'fall' : 'fight'); if (won) { noise('win'); hop(); if (!RM) try { ddParty.big(); ddParty.celebrate(); } catch (e) {} } else { noise('roar'); shake(true); }
+    const g = B.g, b = BOSS[g.boss], won = g.hp <= 0, weak = TL(g.log), avg = g.log.length ? Math.round(g.log.reduce((a, x) => a + x.pct, 0) / g.log.length) : 0; g.over = 1; keep(); const sumL = { t: Date.now(), boss: g.boss, cls: g.cls || 1, hp: g.hp, max: g.max, log: g.log }; if (g.log.length && !B.demo) ls(LS + '-last', sumL); $('fx').innerHTML = ''; pub({ phase: 'end', won: won ? 1 : 0, boss: g.boss, ch: weak.map(x => x[0]) }); scene(g.boss, won ? 'fall' : 'fight'); if (won) { noise('win'); hop(); if (!RM) try { ddParty.big(); ddParty.celebrate(); } catch (e) {} } else { noise('roar'); shake(true); }
     const u = location.href.split(/[?#]/)[0].replace(/class\/?(index\.html)?$/, '') + (weak.length ? '?ch=' + weak.map(x => x[0]).join(',') : '');
     $('ui').innerHTML = `<div class="wide end17"><section class="panelx"><p class="kick">${b.n}</p><h1>${won ? 'The class wins!' : 'It got away!'}</h1><p class="speech">“${won ? b.out : b.win}”</p><p class="lead">${won ? '' : `It had ${g.hp} of ${g.max} strength left. `}The class averaged <b>${avg}%</b> right.</p>
       ${weak.length ? `<h2>Worth another look</h2><ul class="weak">${weak.map(x => `<li><b>Ch ${x[0]}: ${esc(W.CH[x[0]])}</b> ${x[1]}%</li>`).join('')}</ul><div class="joinrow sm"><div id="qr2" role="img" aria-label="QR code for practice"></div><p>Scan to practice ${weak.length > 1 ? 'these chapters' : 'this chapter'} in a dungeon of your own.</p></div>` : ''}

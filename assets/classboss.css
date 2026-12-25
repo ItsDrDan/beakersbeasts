@@ -117,3 +117,8 @@ body.cb{margin:0;background:#120b1e;color:#fff;min-height:100vh;min-height:100dv
 #forget{border:0;background:none;color:#4d2a96;font:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
 #sum{display:none}
 @media print{html,body.host{overflow:visible!important;height:auto!important;background:#fff!important}#cb,#note{display:none!important}#sum{display:block;color:#000;font:10.5pt/1.35 system-ui,sans-serif}#sum h1{font-size:18pt;color:#000;text-shadow:none}#sum h2{font-size:14pt;color:#000}#sum li{break-inside:avoid;margin-bottom:7pt}#sum p{margin:3pt 0}}
+
+/* ---------- practice run and guide (v2.2) ---------- */
+.try17{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.try17>*{flex:1 1 220px;width:auto;min-height:50px;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.names.many{max-height:26vh;gap:4px}.names.many button{min-height:44px;font-size:15px;padding:0 9px;gap:3px}.names.many .px{width:23px;height:25px}
+.lobbyx #fight{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 16px #fffaf0,0 6px 16px #fffaf0}
