@@ -38,7 +38,7 @@ const TURN = {
   forge(q, R) {
     const g = q.cat, n = q.an, name = /<b>(.*?)<\/b>/.exec(q.prompt)[1], part = (s, p, k, bare) => k > 1 ? p && !bare ? `(${C.F(s)})<sub>${k}</sub>` : `${C.F(s)}<sub>${k}</sub>` : C.F(s), f = (x, y, bare) => part(g.s, g.poly, x, bare) + part(n.s, n.poly, y, bare), bad = [];
     const why = (x, y) => { const t = g.q * x - n.q * y; return t ? `The charges add up to ${t > 0 ? '+' : '−'}${Math.abs(t)}, not zero.` : 'The charges cancel, but this is not the lowest ratio.'; }, put = (x, y) => { if (x !== q.x || y !== q.y) bad.push([f(x, y), why(x, y)]); };
-    if (n.poly && q.y > 1 || g.poly && q.x > 1) { const p = q.y > 1 && n.poly ? n : g; bad.push([f(q.x, q.y, 1), `${C.F(p.s)} needs parentheses, so the subscript counts the whole ion.`]); }
+    if (n.poly && q.y > 1) { const p = n; bad.push([f(q.x, q.y, 1), `${C.F(p.s)} needs parentheses, so the subscript counts the whole ion.`]); }
     put(q.y, q.x); put(1, 1); C.shuf(R, [[q.x * 2, q.y * 2], [q.x, q.y + 1], [q.x + 1, q.y]]).forEach(z => put(z[0], z[1]));
     return { p: `What is the formula of <b>${name}</b>?`, ok: f(q.x, q.y), bad };
   },

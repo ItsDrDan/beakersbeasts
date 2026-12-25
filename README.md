@@ -2,7 +2,7 @@
 
 Tabletop-style dungeon crawl that reviews all of CHEM 3A. Original world, heroes, beasts, spells and art. Live at https://itsdrdan.github.io/beakersbeasts/ and on the Study Hub (approved by Dr. Dan 2026-12-24).
 
-Current version: 2.2
+Current version: 2.3
 
 - **Chemistry decides, dice decorate.** A right answer always hits, blocks or opens. The die only adds bonus damage, coins or better loot after a right answer. A wrong answer always says why.
 - **Two lengths:** ⚡ Quick (the default, about 10 minutes, 11 to 21 questions in bot runs: 6 rooms, 1 seal, a shorter boss) and Full (12 rooms, 3 seals, 32 to 48 questions). The Daily Dungeon is always quick.
@@ -33,6 +33,7 @@ Current version: 2.2
 
 ## Versions
 
+- v2.3 (2026-12-24): fixes from an outside review. **Class Boss:** a projector reload brings the same question back with its choices in the same order (answers already sent still count); boss strength follows the questions really drawn; Go back to it works from the lobby and the end; Remove? survives a list redraw, and a second removal keeps a student out; a reloaded phone counts as here again; the end screen stays after the room closes; bigger room code; a clicker cannot close a vote by accident; unanswered questions stay out of the averages; leaving the page asks first. **Solo:** the Block bolt is also in the question line; Daily Dungeon uses only covered chapters (`J.upto`, shared with the Trial); Block and Shatter lessons use Ch 1; Back asks before leaving a dungeon; a reload gives back the hearts lost in that room; a sealed door gives way after two misses; keyboard focus follows the panel (1 to 3 pick a move, Escape closes a box); blocked storage says so. **Chemistry:** C-11 replaces K-40 as a positron emitter, plus clearer reasons and wording. Tests: `tools/check-review.js class|solo|chem`.
 - v2.2 (2026-12-24): class-ready pass. **Practice run** on the setup page fills a room with 25 pretend students inside the page (`demoNet` in classboss.js; no internet, nothing saved; `?bots=40` changes the number, 2 to 60). **class/guide.html** is a printable page for the teacher plus one for students. `tools/check-full.js` tests a full class.
 - v2.1 (2026-12-24): Class Boss rematches, summary and class powers.
   - **Rematches:** a skill under 60% on the final vote is kept on the projector computer for that class number (setup, Which class 1 to 5) as question id, chapter, percent and time; no names. One comes back in a 4-question battle, two in longer ones, never first. Made-up questions return with new numbers; bank questions wait 12 hours. A rematch at 60% or better leaves the list. "Forget them" clears it.
