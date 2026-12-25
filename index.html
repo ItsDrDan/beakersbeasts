@@ -27,7 +27,7 @@
 <script src="https://itsdrdan.github.io/games/brand/replay.v1.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <style>html{touch-action:manipulation;background:#1b1226}/* no zoom on a quick double tap */</style>
-<link rel="stylesheet" href="assets/game.css?v=200">
+<link rel="stylesheet" href="assets/game.css?v=210">
 </head><body>
 <div id="sr" class="vh" aria-live="polite"></div>
 <div id="wrap">
@@ -53,12 +53,12 @@
 </main>
 </div>
 <div id="modal" hidden></div>
-<script src="assets/chem.js?v=200"></script>
-<script src="assets/world.js?v=200"></script>
-<script src="assets/bank.js?v=200"></script>
-<script src="assets/pixels.js?v=200"></script>
-<script src="assets/hero.js?v=200"></script>
-<script src="assets/game.js?v=200"></script>
+<script src="assets/chem.js?v=210"></script>
+<script src="assets/world.js?v=210"></script>
+<script src="assets/bank.js?v=210"></script>
+<script src="assets/pixels.js?v=210"></script>
+<script src="assets/hero.js?v=210"></script>
+<script src="assets/game.js?v=210"></script>
 <script>
 const TOUR_STEPS=[
  ['#modes','<b>Start with Apprentice Hall</b> to learn each move. Then <b>Delve</b> for the real adventure, or play today’s <b>Daily Dungeon</b>. <b>The Trial</b> is final exam prep with no hints. You can limit it to the chapters you have covered.'],
@@ -70,7 +70,7 @@ const TOUR_STEPS=[
  ['#progress','Your XP, chapter skills and missed ideas live here. After a few answers, <b>🎯 Practice my weakest</b> builds a dungeon from the chapters you miss most. Saved on this device.'],
  ['#books','Tamed beasts <b>come back after a few days</b>. A card at the top of the page tells you when. Answer three quick questions to raise a beast to 🥉 Bronze, 🥈 Silver, then 🥇 Gold.'],
  ['#heroCard','<b>My hero</b> is you in the Class Boss. Tame beasts and beat bosses to earn a cape, pals, a crown and wings. Tap a locked piece to see how to earn it. Gear is for looks only. If you join class on another device, type your <b>hero code</b> there.'],
- ['#classBoss','<b>Class Boss</b> is for the whole class. When your instructor puts a boss on the big screen, tap <b>Join with a code</b>. Your hero stands with the class, and you answer on your phone. Every right answer is a hit, and then the class rolls a die for extra damage. You have 3 hearts that only you can see. If you run out, your next question is a <b>saving throw</b>.']];
+ ['#classBoss','<b>Class Boss</b> is for the whole class. When your instructor puts a boss on the big screen, tap <b>Join with a code</b>. Your hero stands with the class, and you answer on your phone. Every right answer is a hit, and then the class rolls a die for extra damage. You have 3 hearts that only you can see. If you run out, your next question is a <b>saving throw</b>. Two strong questions in a row earn a power that the class votes on.']];
 /* inside Canvas the class boss opens in its own tab */
 if(window.top!==window)document.querySelectorAll('.cbb a').forEach(a=>{a.target='_blank';a.rel='noopener'});
 /* a student who starts playing in the first second should not get the tour over the dungeon */
